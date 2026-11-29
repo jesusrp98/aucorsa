@@ -1,7 +1,7 @@
 name: aucorsa
 description: "Simple yet beautiful, public transport app for Cordoba, Spain."
 publish_to: 'none'
-version: 1.6.0+15
+version: 1.7.0+16
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
