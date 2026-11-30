@@ -55,6 +55,17 @@
 		E8873D8A39C721875228AF95 /* AucorsaKit in Frameworks */ = {isa = PBXBuildFile; productRef = 783F279C07D82B86433C2E3F /* AucorsaKit */; };
 		F6FF3444A07A3084AED26DFF /* IntentError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C139C23AF8527FD76BA635B /* IntentError.swift */; };
 		FF42A1EE3C09948DD6C151A8 /* AucorsaLiveActivity.appex in Embed Live Activity */ = {isa = PBXBuildFile; fileRef = 542AD2E7170DE209484BB503 /* AucorsaLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CEBEA56AC3CDB3615F7F5E4C /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8037A17B4C2E5AC1B8288808 /* WatchSync.swift */; };
+		0BCE89D6232E5E09337B17C2 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = D19D0DB8F91A40A176370432 /* Localizable.strings */; };
+		3A4006998D34A76069F32364 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1793780748F97E83761B7F2 /* InfoPlist.strings */; };
+		067D108BAB4A196A44332E70 /* AucorsaKit in Watch Frameworks */ = {isa = PBXBuildFile; productRef = 22D1DE834345CBCE09EC44E4 /* AucorsaKit for Watch */; };
+		9D850ABC9DAB26291765F531 /* aucorsa.icon in Watch Resources */ = {isa = PBXBuildFile; fileRef = D31000000000000000000001 /* aucorsa.icon */; };
+		A35D74C1095B2DFB0D7018A3 /* AucorsaWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112381310944AF4B12FE8AD7 /* AucorsaWatchApp.swift */; };
+		656DE2A03E27E5C2E3CE8A5F /* Arrivals.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A95F5CFFFCE12A75F00D33 /* Arrivals.swift */; };
+		44D30EC228D671584D96ADE4 /* StopsMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA43971C81BF30488697B63 /* StopsMap.swift */; };
+		BEEE7225622C56C4B708AE0F /* WatchPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5464CB6A61CE5362AFD6F4E5 /* WatchPreferences.swift */; };
+		7BCEE98D5E3636B740DC0BB8 /* CompanionNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DDBC5417B4FD956CE84D2D /* CompanionNavigationTests.swift */; };
+		854A0C45C3D4CA6415DE4718 /* Watch in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 07E54FEAE4898B51A69CF678 /* AucorsaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +89,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = D24000000000000000000001;
 			remoteInfo = AucorsaIntentsExtension;
+		};
+		85D34D57BE2E0DE4822DE961 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 403CA2FC9792984D45056F71;
+			remoteInfo = AucorsaWatch;
+		};
+		7AACFF777F10A7AA06F71DBA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 403CA2FC9792984D45056F71;
+			remoteInfo = AucorsaWatch;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -112,6 +137,17 @@
 				D2100000000000000000000F /* AucorsaIntentsExtension.appex in Embed ExtensionKit Extensions */,
 			);
 			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		90F22E3D12FA2C9B6245826C /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				854A0C45C3D4CA6415DE4718 /* AucorsaWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -165,6 +201,17 @@
 		2EE212FC1BDD386184963164 /* Personal-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Personal-Debug.xcconfig"; path = "Flutter/Personal-Debug.xcconfig"; sourceTree = "<group>"; };
 		2C52D8F379CBD0424B4474B0 /* Personal-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "Personal-Release.xcconfig"; path = "Flutter/Personal-Release.xcconfig"; sourceTree = "<group>"; };
 		8E1E36971BA39BBFC7F42E09 /* RunnerPersonal.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = RunnerPersonal.entitlements; sourceTree = "<group>"; };
+		8037A17B4C2E5AC1B8288808 /* WatchSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSync.swift; sourceTree = "<group>"; };
+		112381310944AF4B12FE8AD7 /* AucorsaWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AucorsaWatchApp.swift; sourceTree = "<group>"; };
+		F4A95F5CFFFCE12A75F00D33 /* Arrivals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Arrivals.swift; sourceTree = "<group>"; };
+		7EA43971C81BF30488697B63 /* StopsMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopsMap.swift; sourceTree = "<group>"; };
+		5464CB6A61CE5362AFD6F4E5 /* WatchPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPreferences.swift; sourceTree = "<group>"; };
+		D7DDBC5417B4FD956CE84D2D /* CompanionNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionNavigationTests.swift; sourceTree = "<group>"; };
+		7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration.xcconfig; sourceTree = "<group>"; };
+		99452D8DB747333C05BC6B86 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		B5F5190012D95E8B99FD805B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		07E54FEAE4898B51A69CF678 /* AucorsaWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AucorsaWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		603FFC5D459BD194F2E16B00 /* AucorsaWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AucorsaWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -199,6 +246,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				D2100000000000000000000E /* AucorsaKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA20D83366AA6A81DC35994F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				067D108BAB4A196A44332E70 /* AucorsaKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		291F1737C1C02747DC6A53A6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -301,6 +363,8 @@
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				6810F3C7812B0EE29E6A6703 /* AucorsaWatch */,
+				810446282F2309833AA9B75E /* AucorsaWatchUITests */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				D27000000000000000000001 /* AucorsaIntentsExtension */,
@@ -314,6 +378,8 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
+				603FFC5D459BD194F2E16B00 /* AucorsaWatchUITests.xctest */,
+				07E54FEAE4898B51A69CF678 /* AucorsaWatch.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				D20000000000000000000004 /* AucorsaIntentsExtension.appex */,
 				542AD2E7170DE209484BB503 /* AucorsaLiveActivity.appex */,
@@ -325,6 +391,7 @@
 			isa = PBXGroup;
 			children = (
 				D31000000000000000000001 /* aucorsa.icon */,
+				8037A17B4C2E5AC1B8288808 /* WatchSync.swift */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -375,6 +442,28 @@
 			);
 			name = Intents;
 			path = Intents;
+			sourceTree = "<group>";
+		};
+		6810F3C7812B0EE29E6A6703 /* AucorsaWatch */ = {
+			isa = PBXGroup;
+			children = (
+				112381310944AF4B12FE8AD7 /* AucorsaWatchApp.swift */,
+				F4A95F5CFFFCE12A75F00D33 /* Arrivals.swift */,
+				7EA43971C81BF30488697B63 /* StopsMap.swift */,
+				5464CB6A61CE5362AFD6F4E5 /* WatchPreferences.swift */,
+				7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */,
+				D19D0DB8F91A40A176370432 /* Localizable.strings */,
+				B1793780748F97E83761B7F2 /* InfoPlist.strings */,
+			);
+			path = AucorsaWatch;
+			sourceTree = "<group>";
+		};
+		810446282F2309833AA9B75E /* AucorsaWatchUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D7DDBC5417B4FD956CE84D2D /* CompanionNavigationTests.swift */,
+			);
+			path = AucorsaWatchUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -432,6 +521,7 @@
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				D22000000000000000000004 /* Embed ExtensionKit Extensions */,
 				5F88C18E14849A98D77D513B /* Embed Live Activity */,
+				90F22E3D12FA2C9B6245826C /* Embed Watch Content */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
@@ -439,6 +529,7 @@
 			dependencies = (
 				D23000000000000000000002 /* PBXTargetDependency */,
 				4A68FCC206A4D9A8AADE9B4B /* PBXTargetDependency */,
+				80AD1B568D3DD001BCBB89D6 /* Runner depends on watch */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -468,6 +559,44 @@
 			productName = AucorsaIntentsExtension;
 			productReference = D20000000000000000000004 /* AucorsaIntentsExtension.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		403CA2FC9792984D45056F71 /* AucorsaWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E3E62E055145561303321FAB /* Build configuration list for PBXNativeTarget "AucorsaWatch" */;
+			buildPhases = (
+				F2EDBC352AD5A2AF830946A2 /* Sources */,
+				DA20D83366AA6A81DC35994F /* Frameworks */,
+				AA60E8CC6FC682311B569AF5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AucorsaWatch;
+			packageProductDependencies = (
+				22D1DE834345CBCE09EC44E4 /* AucorsaKit */,
+			);
+			productName = AucorsaWatch;
+			productReference = 07E54FEAE4898B51A69CF678 /* AucorsaWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C9DBA197E6D101D0F1511593 /* AucorsaWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 99AC73066AD3BA59D771BDC5 /* Build configuration list for PBXNativeTarget "AucorsaWatchUITests" */;
+			buildPhases = (
+				9AADAF6CBBC14BA6E1D13B95 /* Sources */,
+				291F1737C1C02747DC6A53A6 /* Frameworks */,
+				378C667C9455A19D51D5EDCC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B2C9C481178B12CD14A9A968 /* PBXTargetDependency */,
+			);
+			name = AucorsaWatchUITests;
+			productName = AucorsaWatchUITests;
+			productReference = 603FFC5D459BD194F2E16B00 /* AucorsaWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -514,6 +643,8 @@
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				D24000000000000000000001 /* AucorsaIntentsExtension */,
 				4220EF24E2636403FA759ED1 /* AucorsaLiveActivity */,
+				C9DBA197E6D101D0F1511593 /* AucorsaWatchUITests */,
+				403CA2FC9792984D45056F71 /* AucorsaWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -549,6 +680,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EB341F89D7E54679515FAFC6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA60E8CC6FC682311B569AF5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0BCE89D6232E5E09337B17C2 /* Localizable.strings in Resources */,
+				3A4006998D34A76069F32364 /* InfoPlist.strings in Resources */,
+				9D850ABC9DAB26291765F531 /* aucorsa.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		378C667C9455A19D51D5EDCC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -604,6 +752,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CEBEA56AC3CDB3615F7F5E4C /* WatchSync.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				9C632A6B74B7D054AB6BBB56 /* AppGroupChannel.swift in Sources */,
@@ -652,6 +801,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F2EDBC352AD5A2AF830946A2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A35D74C1095B2DFB0D7018A3 /* AucorsaWatchApp.swift in Sources */,
+				656DE2A03E27E5C2E3CE8A5F /* Arrivals.swift in Sources */,
+				44D30EC228D671584D96ADE4 /* StopsMap.swift in Sources */,
+				BEEE7225622C56C4B708AE0F /* WatchPreferences.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9AADAF6CBBC14BA6E1D13B95 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7BCEE98D5E3636B740DC0BB8 /* CompanionNavigationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -670,6 +838,16 @@
 			isa = PBXTargetDependency;
 			target = D24000000000000000000001 /* AucorsaIntentsExtension */;
 			targetProxy = D23000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		80AD1B568D3DD001BCBB89D6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 403CA2FC9792984D45056F71 /* AucorsaWatch */;
+			targetProxy = 85D34D57BE2E0DE4822DE961 /* PBXContainerItemProxy */;
+		};
+		B2C9C481178B12CD14A9A968 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 403CA2FC9792984D45056F71 /* AucorsaWatch */;
+			targetProxy = 7AACFF777F10A7AA06F71DBA /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -697,6 +875,22 @@
 				24683AA7EDA43014F5BF61CA /* es */,
 			);
 			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
+		D19D0DB8F91A40A176370432 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				99452D8DB747333C05BC6B86 /* es */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		B1793780748F97E83761B7F2 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				B5F5190012D95E8B99FD805B /* es */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -1619,6 +1813,150 @@
 			};
 			name = "Profile-personal";
 		};
+		E2CFB482EC5AA8F7E176CEB1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A29C0A216C3FEA61A4FD629B /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */;
+			buildSettings = {
+			};
+			name = Profile;
+		};
+		3592EE2D97E4E3736A215396 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		40D4106461EDA692DF4796FB /* Debug-personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */;
+			buildSettings = {
+			};
+			name = "Debug-personal";
+		};
+		AC5D8C8191F0747683D7405E /* Profile-personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */;
+			buildSettings = {
+			};
+			name = "Profile-personal";
+		};
+		91F237DA03D4068D611128DC /* Release-personal */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */;
+			buildSettings = {
+			};
+			name = "Release-personal";
+		};
+		300DBD355F3D511D805C03EB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = N426GUMBFG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = AucorsaWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		C17ED54C9DB55BE81C5CDF89 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = N426GUMBFG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = AucorsaWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
+		A5347F8FCB98BE3820C63695 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = N426GUMBFG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = AucorsaWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		7371A8CE334FBE7807D99F88 /* Debug-personal */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = N426GUMBFG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = AucorsaWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = "Debug-personal";
+		};
+		0B933EBC4B9307419343C0EA /* Profile-personal */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = N426GUMBFG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = AucorsaWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = "Profile-personal";
+		};
+		EA495304D4893124543CB589 /* Release-personal */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = N426GUMBFG;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = AucorsaWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = "Release-personal";
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1687,6 +2025,32 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		E3E62E055145561303321FAB /* Build configuration list for PBXNativeTarget "AucorsaWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E2CFB482EC5AA8F7E176CEB1 /* Debug */,
+				A29C0A216C3FEA61A4FD629B /* Profile */,
+				3592EE2D97E4E3736A215396 /* Release */,
+				40D4106461EDA692DF4796FB /* Debug-personal */,
+				AC5D8C8191F0747683D7405E /* Profile-personal */,
+				91F237DA03D4068D611128DC /* Release-personal */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		99AC73066AD3BA59D771BDC5 /* Build configuration list for PBXNativeTarget "AucorsaWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				300DBD355F3D511D805C03EB /* Debug */,
+				C17ED54C9DB55BE81C5CDF89 /* Profile */,
+				A5347F8FCB98BE3820C63695 /* Release */,
+				7371A8CE334FBE7807D99F88 /* Debug-personal */,
+				0B933EBC4B9307419343C0EA /* Profile-personal */,
+				EA495304D4893124543CB589 /* Release-personal */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -1719,6 +2083,11 @@
 		};
 		D26000000000000000000002 /* AucorsaKit */ = {
 			isa = XCSwiftPackageProductDependency;
+			productName = AucorsaKit;
+		};
+		22D1DE834345CBCE09EC44E4 /* AucorsaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A9670F3F282556A8A8CDB90B /* XCLocalSwiftPackageReference "AucorsaKit" */;
 			productName = AucorsaKit;
 		};
 /* End XCSwiftPackageProductDependency section */

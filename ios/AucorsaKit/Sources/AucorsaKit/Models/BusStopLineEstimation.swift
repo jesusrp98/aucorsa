@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Mirrors `lib/common/models/bus_stop_line_estimation.dart`. The upstream API
 /// is minute-granular, so arrivals are whole minutes rather than `Duration`.
-public struct BusStopLineEstimation: Hashable, Sendable, Identifiable {
+public struct BusStopLineEstimation: Codable, Hashable, Sendable, Identifiable {
     public let lineID: String
     /// Minutes until arrival, in the order the API returned them (soonest first).
     public let arrivals: [Int]

@@ -1,0 +1,20 @@
+// Match the embedded companion's version to its Flutter host.
+#include "../Flutter/Generated.xcconfig"
+SDKROOT = watchos
+SUPPORTED_PLATFORMS = watchos watchsimulator
+TARGETED_DEVICE_FAMILY = 4
+WATCHOS_DEPLOYMENT_TARGET = 10.0
+SWIFT_VERSION = 5.0
+PRODUCT_BUNDLE_IDENTIFIER = com.chechu.aucorsa.watchkitapp
+PRODUCT_NAME = AucorsaWatch
+MARKETING_VERSION = $(FLUTTER_BUILD_NAME)
+CURRENT_PROJECT_VERSION = $(FLUTTER_BUILD_NUMBER)
+DEVELOPMENT_TEAM = N426GUMBFG
+SKIP_INSTALL = YES
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = Aucorsa GO!
+INFOPLIST_KEY_WKApplication = YES
+INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.chechu.aucorsa
+INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = Show nearby bus stops on the map.
+ASSETCATALOG_COMPILER_APPICON_NAME = aucorsa
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks

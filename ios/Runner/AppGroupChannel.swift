@@ -76,6 +76,8 @@ enum AppGroupChannel {
             )
         }
 
+        WatchSync.shared.publish()
+
         // Favourites drive `suggestedEntities`, so Siri's cached parameter
         // values are stale until it is told to re-read them.
         AucorsaShortcuts.updateAppShortcutParameters()

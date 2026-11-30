@@ -94,11 +94,7 @@ public struct UserDataStore: Sendable {
         guard let url else { throw StoreError.containerUnavailable }
 
         let data = try JSONEncoder().encode(userData)
-        let temporaryURL = url.deletingLastPathComponent()
-            .appendingPathComponent(".user_data.\(UUID().uuidString).json")
-
-        try data.write(to: temporaryURL, options: .atomic)
-        _ = try FileManager.default.replaceItemAt(url, withItemAt: temporaryURL)
+        try data.write(to: url, options: .atomic)
     }
 
     public func favoriteStopIDs() -> [Int] { load().favorites }

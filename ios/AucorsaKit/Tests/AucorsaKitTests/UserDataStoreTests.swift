@@ -13,6 +13,18 @@ struct UserDataStoreTests {
         return UserDataStore(url: url)
     }
 
+    @Test("The first sync creates the mirror and later syncs can clear it")
+    func firstSaveAndReplacement() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = UserDataStore(url: url)
+        let data = UserData(version: 1, favorites: [68], customNames: ["68": .init(name: "Casa", icon: nil)])
+        try store.save(data)
+        #expect(store.load() == data)
+        try store.save(.empty)
+        #expect(store.load() == .empty)
+    }
+
     @Test("Reads favourites and custom names")
     func readsPayload() throws {
         let store = try Self.store(

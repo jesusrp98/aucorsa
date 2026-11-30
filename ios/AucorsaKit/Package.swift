@@ -3,10 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "AucorsaKit",
-    // iOS is the shipping platform. watchOS is listed because the package is
-    // UI-free so a future watch app can depend on it unchanged,
-    // and macOS so `swift test` runs on the host
-    // without booting a simulator.
+    // Shared by the iPhone and Apple Watch apps. macOS also runs the package tests.
     platforms: [.iOS(.v16), .watchOS(.v10), .macOS(.v13)],
     products: [
         .library(name: "AucorsaKit", targets: ["AucorsaKit"])
