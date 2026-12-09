@@ -15,7 +15,7 @@ abstract final class AucorsaMapConfig {
   static const arrowMarkerSize = 16.0;
   static const arrowMarkerRadius = 8;
   static const dotMarkerRadius = 4;
-  static const stopMarkerRadius = 16;
+  static const stopMarkerSize = 32.0;
   static const stopIconSize = 24.0;
 
   static const routeArrowBearingProperty = 'aucorsa_route_arrow_bearing';

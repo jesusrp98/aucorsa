@@ -34,7 +34,7 @@ void main() {
     );
 
     expect(identical(first, second), isTrue);
-    expect(first, hasLength(5 + AucorsaMapIcons.stopIcons.length));
+    expect(first, hasLength(4 + AucorsaMapIcons.stopIcons.length));
   });
 
   test('rebuilds the layer list when a layer input changes', () {

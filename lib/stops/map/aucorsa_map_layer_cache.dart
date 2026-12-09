@@ -62,12 +62,6 @@ final class AucorsaMapLayerCache {
         color: stopColor,
         maxZoom: AucorsaMapConfig.stopDetailZoom,
       ),
-      StableCircleLayer(
-        points: stopFeatures.interactive,
-        radius: AucorsaMapConfig.stopMarkerRadius,
-        color: stopColor,
-        minZoom: AucorsaMapConfig.stopDetailZoom,
-      ),
       ..._buildStopIconLayers(
         lineState,
         stopFeatures.interactive,

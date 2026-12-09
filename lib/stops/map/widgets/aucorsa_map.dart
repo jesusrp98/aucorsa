@@ -266,6 +266,7 @@ class _AucorsaMapState extends State<AucorsaMap> {
     unawaited(
       AucorsaMapIcons.install(
         style,
+        stopColor: Theme.of(context).colorScheme.primaryFixed,
         stopIconColor: Theme.of(context).colorScheme.onPrimaryFixed,
         devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       ),

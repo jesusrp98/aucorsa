@@ -24,23 +24,34 @@ abstract final class AucorsaMapIcons {
 
   static Future<void> install(
     ml.StyleController style, {
+    required Color stopColor,
     required Color stopIconColor,
     required double devicePixelRatio,
   }) async {
     try {
       await Future.wait([
         for (final icon in stopIcons)
+          // The circle is part of the image so that each stop, circle and
+          // icon, draws over the stops below it instead of under their icons.
           style.addImageFromWidget(
             id: stopIconId(icon),
-            logicalSize: const Size.square(AucorsaMapConfig.stopIconSize),
+            logicalSize: const Size.square(AucorsaMapConfig.stopMarkerSize),
             imageSize: Size.square(
-              AucorsaMapConfig.stopIconSize * devicePixelRatio,
+              AucorsaMapConfig.stopMarkerSize * devicePixelRatio,
             ),
-            widget: Icon(
-              icon,
-              size: AucorsaMapConfig.stopIconSize,
-              fill: 1,
-              color: stopIconColor,
+            widget: DecoratedBox(
+              decoration: BoxDecoration(
+                color: stopColor,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Icon(
+                  icon,
+                  size: AucorsaMapConfig.stopIconSize,
+                  fill: 1,
+                  color: stopIconColor,
+                ),
+              ),
             ),
           ),
         style.addImageFromWidget(
