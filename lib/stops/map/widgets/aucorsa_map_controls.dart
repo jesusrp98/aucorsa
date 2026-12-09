@@ -25,8 +25,6 @@ final class AucorsaMapCompassButton extends StatelessWidget {
         child: FloatingActionButton.small(
           heroTag: null,
           shape: const CircleBorder(),
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-          foregroundColor: Theme.of(context).colorScheme.onSurface,
           onPressed: onPressed,
           child: Transform.rotate(
             angle: rotation - pi / 4,
@@ -56,6 +54,12 @@ final class AucorsaMapActionPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    // Matches the search button, which takes its colors from the FAB theme.
+    final fabTheme = theme.floatingActionButtonTheme;
+    final backgroundColor =
+        fabTheme.backgroundColor ?? colorScheme.surfaceContainer;
+    final foregroundColor =
+        fabTheme.foregroundColor ?? colorScheme.onSurfaceVariant;
     final line = selectedLine == null
         ? null
         : BusLineUtils.getLine(selectedLine!);
@@ -64,7 +68,7 @@ final class AucorsaMapActionPill extends StatelessWidget {
         : context.l10n.busLine(line.id);
 
     return Material(
-      color: colorScheme.surfaceContainer,
+      color: backgroundColor,
       elevation: theme.floatingActionButtonTheme.elevation ?? 1,
       shape: StadiumBorder(
         side: BorderSide(
@@ -82,7 +86,7 @@ final class AucorsaMapActionPill extends StatelessWidget {
               dimension: kMinInteractiveDimension,
               child: IconButton(
                 onPressed: onLinePressed,
-                color: colorScheme.onSurface,
+                color: foregroundColor,
                 icon: Semantics(
                   label: '${context.l10n.busLines}: $lineLabel',
                   excludeSemantics: true,
@@ -123,7 +127,7 @@ final class AucorsaMapActionPill extends StatelessWidget {
                       curve: Curves.easeInOutCubic,
                       builder: (_, value, _) => IconButton(
                         onPressed: onLocationPressed,
-                        color: colorScheme.onSurface,
+                        color: foregroundColor,
                         icon: Icon(
                           Symbols.near_me_rounded,
                           fill: value,
