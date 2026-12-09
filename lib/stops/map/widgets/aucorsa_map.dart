@@ -209,7 +209,6 @@ class _AucorsaMapState extends State<AucorsaMap> {
     final layers = layerCache.resolve(
       lineState: busLineSelectorState,
       customDataState: customDataState,
-      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       stopColor: Theme.of(context).colorScheme.primaryFixed,
     );
     if (identical(cachedWidgetMapData, mapData) &&

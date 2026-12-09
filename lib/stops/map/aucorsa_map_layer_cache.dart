@@ -17,14 +17,12 @@ import 'package:material_ui/material_ui.dart';
 final class AucorsaMapLayerCache {
   BusLineSelectorState? _lineState;
   List<int>? _stopIconCodes;
-  double? _devicePixelRatio;
   Color? _stopColor;
   late List<ml.Layer> _layers;
 
   List<ml.Layer> resolve({
     required BusLineSelectorState lineState,
     required BusStopCustomNameState customDataState,
-    required double devicePixelRatio,
     required Color stopColor,
   }) {
     final stopIconCodes = [
@@ -33,7 +31,6 @@ final class AucorsaMapLayerCache {
     ];
     if (identical(_lineState, lineState) &&
         listEquals(_stopIconCodes, stopIconCodes) &&
-        _devicePixelRatio == devicePixelRatio &&
         _stopColor == stopColor) {
       return _layers;
     }
@@ -56,7 +53,7 @@ final class AucorsaMapLayerCache {
       StableMarkerLayer(
         points: routeArrowFeatures,
         iconImage: AucorsaMapIcons.routeArrowId,
-        iconSize: 1 / devicePixelRatio,
+        iconSize: 1,
         bearingProperty: AucorsaMapConfig.routeArrowBearingProperty,
       ),
       StableCircleLayer(
@@ -75,13 +72,11 @@ final class AucorsaMapLayerCache {
         lineState,
         stopFeatures.interactive,
         customDataState,
-        devicePixelRatio,
       ),
     ];
 
     _lineState = lineState;
     _stopIconCodes = List.unmodifiable(stopIconCodes);
-    _devicePixelRatio = devicePixelRatio;
     _stopColor = stopColor;
     return _layers = List.unmodifiable(layers);
   }
@@ -155,7 +150,6 @@ final class AucorsaMapLayerCache {
     BusLineSelectorState state,
     List<ml.Feature<ml.Point>> stopFeatures,
     BusStopCustomNameState customDataState,
-    double devicePixelRatio,
   ) {
     final stopsByIcon = {
       for (final icon in AucorsaMapIcons.stopIcons)
@@ -172,7 +166,7 @@ final class AucorsaMapLayerCache {
         StableMarkerLayer(
           points: List.unmodifiable(stopsByIcon[icon]!),
           iconImage: AucorsaMapIcons.stopIconId(icon),
-          iconSize: 1 / devicePixelRatio,
+          iconSize: 1,
           // A layer minZoom would trigger MapLibre's symbol-placement fade.
           visibleFromZoom: AucorsaMapConfig.stopDetailZoom,
         ),

@@ -25,13 +25,11 @@ void main() {
     final first = cache.resolve(
       lineState: lineState,
       customDataState: customData,
-      devicePixelRatio: 3,
       stopColor: stopColor,
     );
     final second = cache.resolve(
       lineState: lineState,
       customDataState: customData,
-      devicePixelRatio: 3,
       stopColor: stopColor,
     );
 
@@ -46,14 +44,12 @@ void main() {
     final first = cache.resolve(
       lineState: state(),
       customDataState: customData,
-      devicePixelRatio: 3,
       stopColor: stopColor,
     );
     final second = cache.resolve(
       lineState: state(),
       customDataState: customData,
-      devicePixelRatio: 2,
-      stopColor: stopColor,
+      stopColor: const Color(0xFF00AA00),
     );
 
     expect(identical(first, second), isFalse);
@@ -67,13 +63,11 @@ void main() {
     final first = cache.resolve(
       lineState: lineState,
       customDataState: BusStopCustomNameState(),
-      devicePixelRatio: 3,
       stopColor: stopColor,
     );
     final second = cache.resolve(
       lineState: lineState,
       customDataState: const {1: BusStopCustomData(name: 'Home')},
-      devicePixelRatio: 3,
       stopColor: stopColor,
     );
 
@@ -108,7 +102,6 @@ void main() {
     List<ml.Layer> resolve(BusLineSelectorState lineState) => cache.resolve(
       lineState: lineState,
       customDataState: customData,
-      devicePixelRatio: 3,
       stopColor: stopColor,
     );
 
