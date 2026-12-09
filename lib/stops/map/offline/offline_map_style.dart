@@ -7,7 +7,7 @@ import 'package:maplibre/maplibre.dart' as ml;
 
 final class PreparedOfflineMap {
   final String styleJson;
-  final ml.LngLatBounds bounds;
+  final ml.GeoBox bounds;
   final double minimumZoom;
   final double maximumNativeZoom;
 

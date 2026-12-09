@@ -60,7 +60,7 @@ class AucorsaApp extends StatelessWidget {
           routerConfig: router,
           debugShowCheckedModeBanner: false,
           localizationsDelegates: const [
-            ...AppLocalizations.localizationsDelegates,
+            AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,

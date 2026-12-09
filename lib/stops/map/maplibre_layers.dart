@@ -16,25 +16,19 @@ final class StablePolylineLayer extends ml.Layer<ml.Feature<ml.LineString>> {
   }) : super(list: polylines);
 
   @override
-  ml.StyleLayer createStyleLayer(int index) => ml.LineStyleLayer(
-    id: getLayerId(index),
-    sourceId: getSourceId(index),
-    paint: getPaint(),
-    layout: getLayout(),
+  ml.StyleLayer createStyleLayer({
+    required String id,
+    required String sourceId,
+  }) => ml.LineStyleLayer(
+    id: id,
+    sourceId: sourceId,
     minZoom: minZoom,
     maxZoom: maxZoom,
+    color: ml.Expression.get(colorProperty).cast<Color>(),
+    opacity: const .literal(1),
+    width: .literal(width),
+    gapWidth: const .literal(0),
   );
-
-  @override
-  Map<String, Object> getPaint() => {
-    'line-color': ['get', colorProperty],
-    'line-opacity': 1.0,
-    'line-width': width,
-    'line-gap-width': 0,
-  };
-
-  @override
-  Map<String, Object> getLayout() => const {};
 
   @override
   bool operator ==(Object other) =>
@@ -67,28 +61,23 @@ final class StableCircleLayer extends ml.Layer<ml.Feature<ml.Point>> {
        super(list: points);
 
   @override
-  ml.StyleLayer createStyleLayer(int index) => ml.CircleStyleLayer(
-    id: getLayerId(index),
-    sourceId: getSourceId(index),
-    paint: getPaint(),
-    layout: getLayout(),
+  ml.StyleLayer createStyleLayer({
+    required String id,
+    required String sourceId,
+  }) => ml.CircleStyleLayer(
+    id: id,
+    sourceId: sourceId,
     minZoom: minZoom,
     maxZoom: maxZoom,
+    radius: .literal(radius),
+    // A literal color keeps its alpha, so the opacity stays at 1.
+    color: colorProperty == null
+        ? .literal(color!)
+        : ml.Expression.get(colorProperty!).cast<Color>(),
+    opacity: const .literal(1),
+    blur: const .literal(0),
+    strokeWidth: const .literal(0),
   );
-
-  @override
-  Map<String, Object> getPaint() => {
-    'circle-radius': radius,
-    'circle-color': colorProperty == null
-        ? color!.toHexString()
-        : ['get', colorProperty!],
-    'circle-opacity': color?.a ?? 1.0,
-    'circle-blur': 0.0,
-    'circle-stroke-width': 0,
-  };
-
-  @override
-  Map<String, Object> getLayout() => const {};
 
   @override
   bool operator ==(Object other) =>
@@ -117,40 +106,34 @@ final class StableMarkerLayer extends ml.Layer<ml.Feature<ml.Point>> {
     this.visibleFromZoom,
   }) : super(list: points);
 
+  ml.Expression<num> get iconOpacity => visibleFromZoom == null
+      ? const .literal(1.0)
+      : ml.Expression.step(.zoom(), const .literal(0.0), {
+          visibleFromZoom!: const .literal(1.0),
+        });
+
   @override
-  ml.StyleLayer createStyleLayer(int index) => ml.SymbolStyleLayer(
-    id: getLayerId(index),
-    sourceId: getSourceId(index),
-    paint: getPaint(),
-    layout: getLayout(),
+  ml.StyleLayer createStyleLayer({
+    required String id,
+    required String sourceId,
+  }) => ml.SymbolStyleLayer(
+    id: id,
+    sourceId: sourceId,
     minZoom: minZoom,
     maxZoom: maxZoom,
-  );
-
-  @override
-  Map<String, Object> getPaint() => {
-    'icon-opacity': visibleFromZoom == null
-        ? 1.0
-        : [
-            'step',
-            ['zoom'],
-            0.0,
-            visibleFromZoom!,
-            1.0,
-          ],
-  };
-
-  @override
-  Map<String, Object> getLayout() => {
-    'icon-image': iconImage,
-    'icon-size': iconSize,
-    if (bearingProperty case final property?) ...{
-      'icon-rotate': ['get', property],
-      'icon-rotation-alignment': 'map',
+    iconImage: .literal(iconImage),
+    iconSize: .literal(iconSize),
+    iconRotate: switch (bearingProperty) {
+      final property? => ml.Expression.get(property).cast<num>(),
+      null => null,
     },
-    'icon-allow-overlap': true,
-    'icon-ignore-placement': true,
-  };
+    iconRotationAlignment: bearingProperty == null
+        ? null
+        : const .literal(ml.IconRotationAlignment.map),
+    iconAllowOverlap: const .literal(true),
+    iconIgnorePlacement: const .literal(true),
+    iconOpacity: iconOpacity,
+  );
 
   @override
   bool operator ==(Object other) =>

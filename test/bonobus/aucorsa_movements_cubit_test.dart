@@ -152,7 +152,9 @@ void main() {
       var pageOneLoads = 0;
       final site = _FakeAucorsaSite((_) {
         pageOneLoads++;
-        if (pageOneLoads == 1) return Future.value(_page([_movement('First')]));
+        if (pageOneLoads == 1) {
+          return Future.syncValue(_page([_movement('First')]));
+        }
         return response.future;
       });
       final cubit = _buildCubit(site);

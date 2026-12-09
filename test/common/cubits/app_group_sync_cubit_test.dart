@@ -31,7 +31,7 @@ class _RecordingBridge {
   }) {
     calls.add((favorites: List.of(favorites), customData: Map.of(customData)));
 
-    if (!manual) return Future.value(outcome);
+    if (!manual) return Future.syncValue(outcome);
 
     final completer = Completer<AppGroupSyncOutcome>();
     pending.add(completer);

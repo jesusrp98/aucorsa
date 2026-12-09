@@ -28,12 +28,12 @@ abstract final class AucorsaMapConfig {
   };
 
   static bool contains(
-    ml.LngLatBounds bounds, {
+    ml.GeoBox bounds, {
     required double longitude,
     required double latitude,
   }) =>
-      longitude >= bounds.longitudeWest &&
-      longitude <= bounds.longitudeEast &&
-      latitude >= bounds.latitudeSouth &&
-      latitude <= bounds.latitudeNorth;
+      longitude >= bounds.west &&
+      longitude <= bounds.east &&
+      latitude >= bounds.south &&
+      latitude <= bounds.north;
 }

@@ -6,7 +6,7 @@ final class OfflineMapManifest {
   final String archiveSha256;
   final int archiveSize;
   final List<String> installFiles;
-  final ml.LngLatBounds bounds;
+  final ml.GeoBox bounds;
   final double minimumZoom;
   final double maximumNativeZoom;
 
@@ -56,11 +56,11 @@ final class OfflineMapManifest {
       archiveSha256: archive['sha256']! as String,
       archiveSize: archive['size']! as int,
       installFiles: List.unmodifiable(files),
-      bounds: ml.LngLatBounds(
-        longitudeWest: (bounds[0]! as num).toDouble(),
-        latitudeSouth: (bounds[1]! as num).toDouble(),
-        longitudeEast: (bounds[2]! as num).toDouble(),
-        latitudeNorth: (bounds[3]! as num).toDouble(),
+      bounds: ml.GeoBox(
+        west: (bounds[0]! as num).toDouble(),
+        south: (bounds[1]! as num).toDouble(),
+        east: (bounds[2]! as num).toDouble(),
+        north: (bounds[3]! as num).toDouble(),
       ),
       minimumZoom: (archive['min_zoom']! as num).toDouble(),
       maximumNativeZoom: (archive['max_zoom']! as num).toDouble(),

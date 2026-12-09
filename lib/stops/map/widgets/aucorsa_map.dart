@@ -137,7 +137,6 @@ class _AucorsaMapState extends State<AucorsaMap> {
         preparedMap = mapData;
       });
       _resolveInitialCenter();
-      mapController?.setStyle(mapData.styleJson);
     } on Object catch (error) {
       if (!mounted || mapStyleBrightness != brightness) return;
 
@@ -223,19 +222,21 @@ class _AucorsaMapState extends State<AucorsaMap> {
 
     final mapWidget = ml.MapLibreMap(
       options: ml.MapOptions(
-        initStyle: mapData.styleJson,
-        initCenter: center,
-        initZoom: center == AucorsaMapConfig.defaultCenter
-            ? AucorsaMapConfig.defaultCenterZoom
-            : AucorsaMapConfig.userLocationZoom,
+        style: .json(mapData.styleJson),
+        initCamera: .position(
+          center: center,
+          zoom: center == AucorsaMapConfig.defaultCenter
+              ? AucorsaMapConfig.defaultCenterZoom
+              : AucorsaMapConfig.userLocationZoom,
+        ),
         minZoom: mapData.minimumZoom,
         maxZoom: AucorsaMapConfig.maximumZoom,
         maxBounds: mapBoundsReady ? mapData.bounds : null,
-        androidForegroundLoadColor: AucorsaMapConfig.baseMapColor[brightness]!,
       ),
       onMapCreated: _onMapCreated,
       onStyleLoaded: _onStyleLoaded,
-      onEvent: _onMapEvent,
+      onCameraMoveStart: _onCameraMoveStart,
+      onCameraMove: _onCameraMove,
       layers: layers,
       children: [AucorsaUserLocation(position: currentPosition)],
     );
@@ -318,28 +319,27 @@ class _AucorsaMapState extends State<AucorsaMap> {
   Future<void> _followPosition(Position position) async {
     try {
       await mapController?.animateCamera(
-        center: ml.Geographic(lon: position.longitude, lat: position.latitude),
-        nativeDuration: Durations.medium2,
+        .position(
+          center: ml.Geographic(
+            lon: position.longitude,
+            lat: position.latitude,
+          ),
+        ),
       );
     } on Exception {
       // A camera transition may finish after the map has been disposed.
     }
   }
 
-  void _onMapEvent(ml.MapEvent event) {
-    if (event case ml.MapEventStartMoveCamera(
-      reason: ml.CameraChangeReason.apiGesture,
-    )) {
-      if (followLocation.value) {
-        followLocation.value = false;
-      }
-      return;
+  void _onCameraMoveStart(ml.MapEventCameraMoveStart event) {
+    if (event.reason == .gesture && followLocation.value) {
+      followLocation.value = false;
     }
+  }
 
-    if (event case ml.MapEventMoveCamera(:final camera)) {
-      final nextRotation = camera.bearing * pi / 180;
-      if (nextRotation != rotation.value) rotation.value = nextRotation;
-    }
+  void _onCameraMove(ml.MapEventCameraMove event) {
+    final nextRotation = event.camera.bearing * pi / 180;
+    if (nextRotation != rotation.value) rotation.value = nextRotation;
   }
 
   void _onPointerDown(PointerDownEvent event) {
@@ -360,7 +360,7 @@ class _AucorsaMapState extends State<AucorsaMap> {
     final duration = event.timeStamp - tapDownTimeStamp;
     if (distance > kTouchSlop || duration > kLongPressTimeout) return;
 
-    _handleMapClick(event.localPosition);
+    unawaited(_handleMapClick(event.localPosition));
   }
 
   void _onPointerCancel(PointerCancelEvent event) {
@@ -368,11 +368,15 @@ class _AucorsaMapState extends State<AucorsaMap> {
     if (tapPointer == event.pointer) tapPointer = null;
   }
 
-  void _handleMapClick(Offset screenPoint) {
+  Future<void> _handleMapClick(Offset screenPoint) async {
     final controller = mapController;
     if (controller == null) return;
 
-    final features = controller.featuresAtPoint(screenPoint);
+    final features = await controller.queryRenderedFeatures(
+      .point(screenPoint),
+    );
+    if (!mounted) return;
+
     for (final feature in features) {
       final value = feature.properties[AucorsaMapConfig.stopIdProperty];
       final stopId = switch (value) {
@@ -394,12 +398,7 @@ class _AucorsaMapState extends State<AucorsaMap> {
   }
 
   void _resetBearing() {
-    unawaited(
-      mapController?.animateCamera(
-        bearing: 0,
-        nativeDuration: Durations.medium2,
-      ),
-    );
+    unawaited(mapController?.animateCamera(const .position(bearing: 0)));
   }
 
   void _retryMapStyle() {
@@ -430,20 +429,22 @@ class _AucorsaMapState extends State<AucorsaMap> {
 
     await _enableCurrentLocation();
     await mapController?.animateCamera(
-      center: ml.Geographic(lon: position.longitude, lat: position.latitude),
-      zoom: AucorsaMapConfig.userLocationZoom,
-      nativeDuration: Durations.medium2,
+      .position(
+        center: ml.Geographic(lon: position.longitude, lat: position.latitude),
+        zoom: AucorsaMapConfig.userLocationZoom,
+      ),
     );
   }
 
   void onMarkerTap(BusStopCoordinates stop) {
     unawaited(
       mapController?.animateCamera(
-        center: ml.Geographic(
-          lon: stop.value.longitude,
-          lat: stop.value.latitude,
+        .position(
+          center: ml.Geographic(
+            lon: stop.value.longitude,
+            lat: stop.value.latitude,
+          ),
         ),
-        nativeDuration: Durations.medium2,
       ),
     );
 

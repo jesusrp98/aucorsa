@@ -144,7 +144,7 @@ void main() {
     );
 
     expect(layer.minZoom, 0);
-    expect(layer.getPaint()['icon-opacity'], [
+    expect(layer.iconOpacity.toJson(), [
       'step',
       ['zoom'],
       0.0,

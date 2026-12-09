@@ -26,10 +26,10 @@ void main() {
       '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
     );
     expect(manifest.archiveSize, 3);
-    expect(manifest.bounds.longitudeWest, -5.27);
-    expect(manifest.bounds.latitudeSouth, 37.57);
-    expect(manifest.bounds.longitudeEast, -4.39);
-    expect(manifest.bounds.latitudeNorth, 38.27);
+    expect(manifest.bounds.west, -5.27);
+    expect(manifest.bounds.south, 37.57);
+    expect(manifest.bounds.east, -4.39);
+    expect(manifest.bounds.north, 38.27);
     expect(manifest.minimumZoom, 11);
     expect(manifest.maximumNativeZoom, 14);
   });
