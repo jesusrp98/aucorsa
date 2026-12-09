@@ -22,10 +22,53 @@ enum AppGroupChannel {
             switch call.method {
             case "syncUserData":
                 result(handleSync(arguments: call.arguments))
+            case "syncBonobus":
+                result(handleBonobus(arguments: call.arguments))
             default:
                 result(FlutterMethodNotImplemented)
             }
         }
+    }
+
+    /// Stores the bonobus `BonobusSyncCubit` sends for the Apple Watch, or
+    /// removes it when the payload is null, then forwards it to the watch.
+    private static func handleBonobus(arguments: Any?) -> Any? {
+        guard let url = AppGroup.bonobusURL else {
+            logger.error("App Group container unavailable; is the group provisioned?")
+            return FlutterError(
+                code: "unavailable",
+                message: "The App Group container is not available",
+                details: AppGroup.identifier
+            )
+        }
+
+        let payload = (arguments as? [String: Any])?["bonobus"] as? String
+        do {
+            if let payload {
+                let data = Data(payload.utf8)
+                // Never forward something the watch would only throw away.
+                guard BonobusSnapshot.decode(data) != nil else {
+                    return FlutterError(
+                        code: "bad_arguments",
+                        message: "syncBonobus expects a version \(BonobusSnapshot.currentVersion) payload",
+                        details: nil
+                    )
+                }
+                try data.write(to: url, options: .atomic)
+            } else if FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.removeItem(at: url)
+            }
+        } catch {
+            logger.error("Failed to write bonobus.json: \(error)")
+            return FlutterError(
+                code: "write_failed",
+                message: "Could not write to the App Group container",
+                details: String(describing: error)
+            )
+        }
+
+        WatchSync.shared.publish()
+        return nil
     }
 
     /// Returns nil on success, or a `FlutterError` describing why the mirror

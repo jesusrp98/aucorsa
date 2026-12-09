@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aucorsa/bonobus/cubits/aucorsa_movements_cubit.dart';
+import 'package:aucorsa/bonobus/cubits/bonobus_sync_cubit.dart';
 import 'package:aucorsa/bonobus/models/aucorsa_card.dart';
 import 'package:aucorsa/bonobus/pages/aucorsa_account_webview_page.dart';
 import 'package:aucorsa/bonobus/pages/aucorsa_movements_help_page.dart';
@@ -30,7 +31,16 @@ class AucorsaMovementsPage extends StatelessWidget {
 
       return cubit;
     },
-    child: const AucorsaMovementsView(),
+    // The watch shows the history this page downloads, never fetching it
+    // itself, so every change is handed over as it lands.
+    child: BlocListener<AucorsaMovementsCubit, AucorsaMovementsState>(
+      listenWhen: (previous, current) =>
+          previous.movements != current.movements,
+      listener: (context, state) => context
+          .read<BonobusSyncCubit>()
+          .updateMovements(cardNumber, state.movements),
+      child: const AucorsaMovementsView(),
+    ),
   );
 }
 

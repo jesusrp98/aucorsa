@@ -63,6 +63,7 @@
 		A35D74C1095B2DFB0D7018A3 /* AucorsaWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112381310944AF4B12FE8AD7 /* AucorsaWatchApp.swift */; };
 		656DE2A03E27E5C2E3CE8A5F /* Arrivals.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A95F5CFFFCE12A75F00D33 /* Arrivals.swift */; };
 		44D30EC228D671584D96ADE4 /* StopsMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EA43971C81BF30488697B63 /* StopsMap.swift */; };
+		A57EF562DBB9481F695B1DF3 /* Bonobus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2FA3C47094C52217C78160 /* Bonobus.swift */; };
 		BEEE7225622C56C4B708AE0F /* WatchPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5464CB6A61CE5362AFD6F4E5 /* WatchPreferences.swift */; };
 		7BCEE98D5E3636B740DC0BB8 /* CompanionNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DDBC5417B4FD956CE84D2D /* CompanionNavigationTests.swift */; };
 		854A0C45C3D4CA6415DE4718 /* Watch in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 07E54FEAE4898B51A69CF678 /* AucorsaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -205,6 +206,7 @@
 		112381310944AF4B12FE8AD7 /* AucorsaWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AucorsaWatchApp.swift; sourceTree = "<group>"; };
 		F4A95F5CFFFCE12A75F00D33 /* Arrivals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Arrivals.swift; sourceTree = "<group>"; };
 		7EA43971C81BF30488697B63 /* StopsMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopsMap.swift; sourceTree = "<group>"; };
+		1A2FA3C47094C52217C78160 /* Bonobus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bonobus.swift; sourceTree = "<group>"; };
 		5464CB6A61CE5362AFD6F4E5 /* WatchPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPreferences.swift; sourceTree = "<group>"; };
 		D7DDBC5417B4FD956CE84D2D /* CompanionNavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionNavigationTests.swift; sourceTree = "<group>"; };
 		7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration.xcconfig; sourceTree = "<group>"; };
@@ -450,6 +452,7 @@
 				112381310944AF4B12FE8AD7 /* AucorsaWatchApp.swift */,
 				F4A95F5CFFFCE12A75F00D33 /* Arrivals.swift */,
 				7EA43971C81BF30488697B63 /* StopsMap.swift */,
+				1A2FA3C47094C52217C78160 /* Bonobus.swift */,
 				5464CB6A61CE5362AFD6F4E5 /* WatchPreferences.swift */,
 				7D6BB8A81FEEF35BFBA38499 /* Configuration.xcconfig */,
 				D19D0DB8F91A40A176370432 /* Localizable.strings */,
@@ -808,6 +811,7 @@
 				A35D74C1095B2DFB0D7018A3 /* AucorsaWatchApp.swift in Sources */,
 				656DE2A03E27E5C2E3CE8A5F /* Arrivals.swift in Sources */,
 				44D30EC228D671584D96ADE4 /* StopsMap.swift in Sources */,
+				A57EF562DBB9481F695B1DF3 /* Bonobus.swift in Sources */,
 				BEEE7225622C56C4B708AE0F /* WatchPreferences.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

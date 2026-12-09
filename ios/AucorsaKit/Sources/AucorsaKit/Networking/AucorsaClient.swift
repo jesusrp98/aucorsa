@@ -13,6 +13,9 @@ public actor AucorsaClient {
     private static let estimationsURL = URL(
         string: "https://lightapi.aucorsa.es/wp-json/aucorsa/v1/estimations/stop"
     )!
+    private static let bonobusCardURL = URL(
+        string: "https://aucorsa.es/wp-json/aucorsa/v1/ui/forms/recharge/secondary"
+    )!
     private static let noncePattern = try! NSRegularExpression(
         pattern: #""ajax_nonce"\s*:\s*"([^"]+)""#
     )
@@ -62,6 +65,12 @@ public actor AucorsaClient {
         return TransitCatalog.shared.sorted(EstimationParser.parse(html))
     }
 
+    /// The name and balance of an AUCORSA bonobus, from the public recharge
+    /// form. Port of `BonobusCubit._requestCard`; needs no account.
+    public func bonobusCard(number: String) async throws -> BonobusCard {
+        try await bonobusCard(number: number, canRetry: true)
+    }
+
     /// Forces the next request to fetch a fresh nonce. Exposed for the app to
     /// call if it ever needs to invalidate explicitly.
     public func invalidateNonce() {
@@ -106,6 +115,47 @@ public actor AucorsaClient {
         }
 
         return html
+    }
+
+    private func bonobusCard(number: String, canRetry: Bool) async throws -> BonobusCard {
+        let nonce = try await currentNonce(forceRefresh: !canRetry)
+        var components = URLComponents(url: Self.bonobusCardURL, resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            URLQueryItem(name: "card_number", value: number),
+            URLQueryItem(name: "token", value: "1"),
+            URLQueryItem(name: "show_extra_content", value: "1"),
+            URLQueryItem(name: "_wpnonce", value: nonce)
+        ]
+
+        let (data, response) = try await perform(request(for: components.url!))
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? -1
+        let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        let code = body?["code"].map { "\($0)" } ?? ""
+
+        if canRetry, statusCode == 403 || code.contains("nonce") {
+            nonceStore.invalidate()
+            return try await bonobusCard(number: number, canRetry: false)
+        }
+        guard statusCode == 200, let body else {
+            throw AucorsaError.serviceUnavailable(statusCode: statusCode)
+        }
+        if Self.hasAPIError(body["error"]) {
+            throw AucorsaError.unexpectedResponse
+        }
+        guard let content = body["content"] as? String, let card = BonobusCardParser.parse(content) else {
+            throw AucorsaError.unexpectedResponse
+        }
+        return card
+    }
+
+    /// The site flags failures as `true`, a non-zero number or a non-empty string.
+    static func hasAPIError(_ error: Any?) -> Bool {
+        switch error {
+        case let flag as Bool: flag
+        case let number as NSNumber: number.intValue != 0
+        case let text as String: !text.isEmpty && text != "0"
+        default: false
+        }
     }
 
     private func currentNonce(forceRefresh: Bool = false) async throws -> String {

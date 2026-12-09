@@ -1,4 +1,5 @@
 import 'package:aucorsa/bonobus/cubits/bonobus_cubit.dart';
+import 'package:aucorsa/bonobus/cubits/bonobus_sync_cubit.dart';
 import 'package:aucorsa/common/cubits/app_group_sync_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_service_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
@@ -43,6 +44,14 @@ class AucorsaApp extends StatelessWidget {
             favoriteStops: context.read<FavoriteStopsCubit>(),
             customData: context.read<BusStopCustomDataCubit>(),
           ),
+        ),
+
+        // Not lazy for the same reason: it only exists to tell the Apple
+        // Watch about the bonobus.
+        BlocProvider(
+          lazy: false,
+          create: (context) =>
+              BonobusSyncCubit(bonobus: context.read<BonobusCubit>()),
         ),
       ],
       child: Builder(

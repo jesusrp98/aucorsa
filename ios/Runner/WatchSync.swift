@@ -17,10 +17,15 @@ final class WatchSync: NSObject, WCSessionDelegate {
     func publish() {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
-        guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
-              let url = AppGroup.userDataURL, let data = try? Data(contentsOf: url) else { return }
+        guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
+        // The context replaces the previous one as a whole, so it always carries
+        // everything; a missing bonobus tells the watch it was removed.
+        var context: [String: Any] = [:]
+        if let url = AppGroup.userDataURL, let data = try? Data(contentsOf: url) { context["userData"] = data }
+        if let url = AppGroup.bonobusURL, let data = try? Data(contentsOf: url) { context["bonobus"] = data }
+        guard !context.isEmpty else { return }
         do {
-            try session.updateApplicationContext(["userData": data])
+            try session.updateApplicationContext(context)
         } catch {
             logger.error("Could not publish watch context: \(error.localizedDescription)")
         }

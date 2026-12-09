@@ -18,24 +18,37 @@ struct AucorsaWatchApp: App {
     }
 }
 
-private enum Page: Int { case favorites, map }
-
-private enum MapDestination { case lines }
+private enum Page: Int { case favorites, lines }
 
 struct CompanionView: View {
     @EnvironmentObject private var preferences: WatchPreferences
     @State private var page = Page.favorites
+    @State private var showsMap = false
     @State private var path = NavigationPath()
     @State private var camera: MapCameraPosition = .region(StopsMap.initial)
+    @State private var mapRegion = StopsMap.initial
     @State private var searching = false
     @State private var searchQuery = ""
-    @State private var location = CLLocationManager()
+    @State private var searchGroup: [BusStop]?
+    @StateObject private var userLocation = UserLocation()
+    @State private var following = false
 
     var body: some View {
         NavigationStack(path: $path) {
             TabView(selection: $page) {
                 favorites.tag(Page.favorites)
-                StopsMap(camera: $camera, searching: $searching, query: $searchQuery) { path.append($0) }.tag(Page.map)
+                Group {
+                    if showsMap {
+                        StopsMap(camera: $camera, region: $mapRegion, following: $following,
+                                 userLocation: userLocation) { path.append($0) } openGroup: { group in
+                            searchGroup = group
+                            searching = true
+                        }
+                    } else {
+                        LinesList()
+                    }
+                }
+                .tag(Page.lines)
             }
             .tabViewStyle(.verticalPage)
             .overlay(alignment: .trailing) {
@@ -52,41 +65,61 @@ struct CompanionView: View {
                     })
                     .accessibilityHidden(true)
             }
-            .navigationTitle(page == .favorites ? Text("Favorites") : Text(""))
+            .navigationTitle(title)
+            // Over the map the title would turn white; keep it secondary like the list pages.
+            .toolbarForegroundStyle(.secondary, for: .navigationBar)
             .toolbar {
-                if page == .map {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { path.append(MapDestination.lines) } label: {
-                            Label("Lines", systemImage: "list.bullet")
+                ToolbarItem(placement: .topBarLeading) {
+                    switch page {
+                    case .favorites:
+                        NavigationLink(value: BonobusRoute.card) {
+                            Label("Bonobus", systemImage: "creditcard")
                         }
-                        .accessibilityIdentifier("map-lines")
-                    }
-                    ToolbarItem(placement: .bottomBar) {
+                        .accessibilityIdentifier("show-bonobus")
+                    case .lines:
                         Button {
-                            location.requestWhenInUseAuthorization()
-                            camera = .userLocation(fallback: .region(StopsMap.initial))
-                        } label: { Label("Current location", systemImage: "location.fill") }
-                        .accessibilityIdentifier("current-location")
+                            if !showsMap {
+                                // The map always opens centred on the user when it may.
+                                userLocation.requestAuthorization()
+                                following = userLocation.isAuthorized
+                            }
+                            withAnimation { showsMap.toggle() }
+                        } label: {
+                            if showsMap {
+                                Label("Lines", systemImage: "list.bullet")
+                            } else {
+                                Label("Map", systemImage: "map")
+                            }
+                        }
+                        .accessibilityIdentifier(showsMap ? "show-lines" : "show-map")
                     }
+                }
+                ToolbarItem(placement: .topBarTrailing) { searchButton }
+                if page == .lines && showsMap {
                     ToolbarItem(placement: .bottomBar) { Spacer() }
                     ToolbarItem(placement: .bottomBar) {
-                        TextFieldLink(prompt: Text("Search by name")) {
-                            Label("Search stops", systemImage: "magnifyingglass")
-                        } onSubmit: { text in
-                            searchQuery = text
-                            searching = true
+                        Button {
+                            userLocation.requestAuthorization()
+                            if userLocation.isAuthorized { following = true }
+                        } label: {
+                            // Filled while the map follows the user, outlined once it is moved.
+                            Label("Current location", systemImage: following ? "location.fill" : "location")
                         }
-                        .submitLabel(.search)
-                        .accessibilityIdentifier("stop-search")
+                        .accessibilityIdentifier("current-location")
+                        .accessibilityAddTraits(following ? .isSelected : [])
                     }
                 }
             }
-            .navigationDestination(for: MapDestination.self) { destination in
-                switch destination {
-                case .lines: LinesList()
-                }
+            .onChange(of: userLocation.isAuthorized) { _, authorized in
+                if authorized && showsMap { following = true }
             }
             .navigationDestination(for: BusStop.self) { StopArrivals(stop: $0) }
+            .navigationDestination(for: BonobusRoute.self) { route in
+                switch route {
+                case .card: BonobusPage().navigationTitle(Text("Bonobus"))
+                case .movements: BonobusMovementsPage()
+                }
+            }
             .navigationDestination(for: BusLine.self) { line in
                 let stops = TransitCatalog.shared.stops(ids: line.stops)
                 List(Array(stops.enumerated()), id: \.offset) { _, stop in
@@ -94,7 +127,40 @@ struct CompanionView: View {
                         .accessibilityIdentifier("stop-\(stop.id)")
                 }
                 .navigationTitle(Text("Line \(line.id)"))
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { searchButton } }
             }
+        }
+        // On the stack, so pushed pages such as a line's stops can search too.
+        .sheet(isPresented: $searching, onDismiss: {
+            searchGroup = nil
+            searchQuery = ""
+        }) {
+            StopSearch(query: $searchQuery, selectedGroup: searchGroup, region: mapRegion) { stop in
+                searching = false
+                following = false
+                camera = .region(MKCoordinateRegion(center: stop.coordinate,
+                                                    latitudinalMeters: 500, longitudinalMeters: 500))
+                path.append(stop)
+            }
+        }
+    }
+
+    /// Every page searches stops the same way, from the top-trailing corner.
+    private var searchButton: some View {
+        TextFieldLink(prompt: Text("Search by name")) {
+            Label("Search stops", systemImage: "magnifyingglass")
+        } onSubmit: { text in
+            searchQuery = text
+            searching = true
+        }
+        .submitLabel(.search)
+        .accessibilityIdentifier("stop-search")
+    }
+
+    private var title: Text {
+        switch page {
+        case .favorites: Text("Favorites")
+        case .lines: showsMap ? Text("Map") : Text("Lines")
         }
     }
 
@@ -123,16 +189,53 @@ private struct LinesList: View {
     var body: some View {
         List(TransitCatalog.shared.activeLines()) { line in
             NavigationLink(value: line) {
-                TransitRow(title: Text(line.name)) {
+                HStack(spacing: 8) {
                     LineBadge(line: line)
-                } subtitle: {
-                    let count = TransitCatalog.shared.stops(ids: line.stops).count
-                    FadingTextLine(text: count == 1 ? Text("1 stop") : Text("\(count) stops"))
+                    TwoLineName(name: line.name)
                 }
             }
             .accessibilityIdentifier("line-\(line.id)")
         }
-        .navigationTitle("Lines")
+    }
+}
+
+/// A line name on two lines, broken at the dash that evens them out most.
+private struct TwoLineName: View {
+    let name: String
+
+    var body: some View {
+        let lines = Self.split(name).map { Text(verbatim: $0) }
+        // Both lines shrink together, and only fade when even the smaller size is too wide.
+        ViewThatFits(in: .horizontal) {
+            stack(lines) { $0.fixedSize() }
+            stack(lines) { $0.textScale(.secondary).fixedSize() }
+            stack(lines) { FadingTextLine(text: $0.textScale(.secondary)) }
+        }
+        .font(.body)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: name))
+    }
+
+    private func stack(_ lines: [Text], @ViewBuilder line: @escaping (Text) -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { line($0.element) }
+        }
+    }
+
+    /// `Fátima - Tejares - C. Sanitaria` becomes `Fátima - Tejares -` and
+    /// `C. Sanitaria`, keeping the dash at the end of the first line. Names
+    /// without a dash break at a space instead.
+    static func split(_ name: String) -> [String] {
+        for (separator, suffix) in [(" - ", " -"), (" ", "")] {
+            let parts = name.components(separatedBy: separator)
+            guard parts.count > 1 else { continue }
+            let splits = (1..<parts.count).map { index in
+                [parts[..<index].joined(separator: separator) + suffix, parts[index...].joined(separator: separator)]
+            }
+            return splits.min { $0.map(\.count).max()! < $1.map(\.count).max()! }!
+        }
+        return [name]
     }
 }
 
@@ -182,7 +285,7 @@ struct StopRowLabel: View {
     }
 }
 
-private struct TransitRow<Badge: View, Subtitle: View>: View {
+struct TransitRow<Badge: View, Subtitle: View>: View {
     let title: Text
     @ViewBuilder let badge: Badge
     @ViewBuilder let subtitle: Subtitle
@@ -198,7 +301,7 @@ private struct TransitRow<Badge: View, Subtitle: View>: View {
     }
 }
 
-private struct FadingTextLine: View {
+struct FadingTextLine: View {
     let text: Text
 
     var body: some View {

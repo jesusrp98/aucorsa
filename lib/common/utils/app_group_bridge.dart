@@ -21,11 +21,15 @@ enum AppGroupSyncOutcome {
 }
 
 /// Signature of [AppGroupBridge.sync], so callers can inject a fake.
-typedef AppGroupSyncCallback =
-    Future<AppGroupSyncOutcome> Function({
-      required List<int> favorites,
-      required Map<int, BusStopCustomData> customData,
-    });
+typedef AppGroupSyncCallback = Future<AppGroupSyncOutcome> Function({
+  required List<int> favorites,
+  required Map<int, BusStopCustomData> customData,
+});
+
+/// Signature of [AppGroupBridge.syncBonobus], so callers can inject a fake.
+typedef BonobusSyncCallback = Future<AppGroupSyncOutcome> Function(
+  String? payload,
+);
 
 /// Mirrors the slice of app state the iOS App Intents layer needs into the
 /// shared App Group container.
@@ -65,6 +69,25 @@ class AppGroupBridge {
             },
         },
       });
+
+      return AppGroupSyncOutcome.synced;
+    } on PlatformException catch (error) {
+      return error.code == 'unavailable'
+          ? AppGroupSyncOutcome.unavailable
+          : AppGroupSyncOutcome.failed;
+    } on MissingPluginException {
+      return AppGroupSyncOutcome.unavailable;
+    }
+  }
+
+  /// Pushes the bonobus the Apple Watch shows, as a JSON [payload], or `null`
+  /// once the user removed it. The native side writes it next to the user
+  /// data and forwards both to the watch.
+  static Future<AppGroupSyncOutcome> syncBonobus(String? payload) async {
+    if (!_isSupported) return AppGroupSyncOutcome.unsupported;
+
+    try {
+      await _channel.invokeMethod<void>('syncBonobus', {'bonobus': payload});
 
       return AppGroupSyncOutcome.synced;
     } on PlatformException catch (error) {

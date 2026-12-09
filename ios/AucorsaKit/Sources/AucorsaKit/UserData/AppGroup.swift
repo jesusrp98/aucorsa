@@ -24,4 +24,9 @@ public enum AppGroup {
     public static var userDataURL: URL? {
         containerURL?.appendingPathComponent("user_data.json")
     }
+
+    /// Written by the iPhone app for the watch (`AppGroupChannel.syncBonobus`).
+    public static var bonobusURL: URL? {
+        containerURL?.appendingPathComponent("bonobus.json")
+    }
 }
