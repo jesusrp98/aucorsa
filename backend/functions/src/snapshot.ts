@@ -10,6 +10,8 @@ import type { BusStopLineEstimation } from "./parser";
 export interface SnapshotLine {
   lineID: string;
   arrivals: number[];
+  /** How full the first of `arrivals` is, 1 (low) to 4 (very high). */
+  occupancy?: number;
 }
 
 export interface BusArrivalSnapshot {
@@ -22,19 +24,36 @@ export interface BusArrivalSnapshot {
 const MAX_LINES = 3;
 const MAX_ARRIVALS = 2;
 const MAX_MINUTES = 1440;
+const MAX_OCCUPANCY = 4;
 const MAX_STOP_NAME = 80;
 /** Estimates read as stale this long after their fetch. */
 export const FRESHNESS_SECONDS = 90;
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
-export function snapshotLine(lineID: string, arrivals: number[]): SnapshotLine {
-  return {
+export function snapshotLine(
+  lineID: string,
+  arrivals: number[],
+  occupancy?: number,
+): SnapshotLine {
+  const isValid = (minutes: number) => minutes >= 0 && minutes <= MAX_MINUTES;
+  const line: SnapshotLine = {
     lineID,
-    arrivals: arrivals
-      .filter((minutes) => minutes >= 0 && minutes <= MAX_MINUTES)
-      .slice(0, MAX_ARRIVALS),
+    arrivals: arrivals.filter(isValid).slice(0, MAX_ARRIVALS),
   };
+  // The reading belongs to the first bus; drop it if that bus was dropped.
+  const first = arrivals[0];
+  if (
+    occupancy !== undefined &&
+    Number.isInteger(occupancy) &&
+    occupancy >= 1 &&
+    occupancy <= MAX_OCCUPANCY &&
+    first !== undefined &&
+    isValid(first)
+  ) {
+    line.occupancy = occupancy;
+  }
+  return line;
 }
 
 /** Swift truncates by characters, which are grapheme clusters. */
@@ -59,8 +78,8 @@ export function buildSnapshot(
   const preferred = estimations.find((line) => line.lineID === preferredLineID);
   const others = estimations.filter((line) => line.lineID !== preferredLineID);
   const lines = [
-    snapshotLine(preferredLineID, preferred?.arrivals ?? []),
-    ...others.map((line) => snapshotLine(line.lineID, line.arrivals)),
+    snapshotLine(preferredLineID, preferred?.arrivals ?? [], preferred?.occupancy),
+    ...others.map((line) => snapshotLine(line.lineID, line.arrivals, line.occupancy)),
   ].slice(0, MAX_LINES);
 
   const name = truncatedStopName(stopName);

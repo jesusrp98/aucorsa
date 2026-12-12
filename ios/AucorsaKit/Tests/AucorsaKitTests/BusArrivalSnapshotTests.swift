@@ -21,6 +21,17 @@ struct BusArrivalSnapshotTests {
         let snapshot = try JSONDecoder().decode(BusArrivalSnapshot.self, from: data)
         #expect(snapshot.stopName == nil)
         #expect(snapshot.lines.first?.arrivals == [2, 20])
+        #expect(snapshot.lines.first?.occupancy == nil)
+    }
+
+    @Test func occupancyFollowsTheFirstBusAndUnknownLevelsAreDropped() throws {
+        #expect(BusArrivalSnapshot.Line(lineID: "1", arrivals: [3, 9], occupancy: .high).occupancy == .high)
+        #expect(BusArrivalSnapshot.Line(lineID: "1", arrivals: [9999, 3], occupancy: .high).occupancy == nil)
+        #expect(BusArrivalSnapshot.Line(lineID: "1", arrivals: [], occupancy: .high).occupancy == nil)
+        let data = Data(#"{"fetchedAt":1800000000,"lines":[{"lineID":"5","arrivals":[2],"occupancy":7}]}"#.utf8)
+        let snapshot = try JSONDecoder().decode(BusArrivalSnapshot.self, from: data)
+        #expect(snapshot.lines.first?.arrivals == [2])
+        #expect(snapshot.lines.first?.occupancy == nil)
     }
 
     @Test func selectedLineStaysPrimaryEvenWhenMissingFromResponse() {
@@ -50,7 +61,8 @@ struct BusArrivalSnapshotTests {
                                                  withExtension: "json"))
         let snapshot = try JSONDecoder().decode(BusArrivalSnapshot.self, from: Data(contentsOf: url))
         #expect(snapshot == BusArrivalSnapshot(fetchedAt: 1_800_000_000, lines: [
-            .init(lineID: "2", arrivals: [1, 19]), .init(lineID: "1", arrivals: [12, 32])
+            .init(lineID: "2", arrivals: [1, 19], occupancy: .low),
+            .init(lineID: "1", arrivals: [12, 32], occupancy: .low)
         ], stopName: "Fátima"))
     }
 

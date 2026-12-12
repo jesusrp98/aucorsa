@@ -16,6 +16,9 @@
 "%lld min" = "%lld min";
 "No arrivals scheduled" = "Sin llegadas previstas";
 "Loading arrivals" = "Consultando llegadas";
+"Medium occupancy" = "Ocupación media";
+"High occupancy" = "Ocupación alta";
+"Very high occupancy" = "Ocupación muy alta";
 "Couldn’t update arrivals" = "No se han podido actualizar las llegadas";
 "Retry" = "Reintentar";
 "No matching stops" = "No se encontraron paradas";

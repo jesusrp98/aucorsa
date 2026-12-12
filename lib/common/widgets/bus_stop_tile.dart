@@ -5,8 +5,10 @@ import 'package:aucorsa/common/cubits/bus_service_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
 import 'package:aucorsa/common/models/bus_stop_custom_data.dart';
+import 'package:aucorsa/common/models/bus_stop_line_estimation.dart';
 import 'package:aucorsa/common/utils/app_localizations_extension.dart';
 import 'package:aucorsa/common/utils/aucorsa_state_status.dart';
+import 'package:aucorsa/common/utils/aucorsa_theme.dart';
 import 'package:aucorsa/common/utils/bus_line_utils.dart';
 import 'package:aucorsa/common/utils/bus_stop_custom_icons.dart';
 import 'package:aucorsa/common/utils/bus_stop_utils.dart';
@@ -502,21 +504,18 @@ class _BusStopTileBody extends StatelessWidget {
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            for (final estimation in lineEstimation.estimations)
+                            for (final (index, estimation)
+                                in lineEstimation.estimations.indexed)
                               DefaultTextStyle(
                                 style: Theme.of(context).textTheme.bodyMedium!
                                     .copyWith(fontWeight: FontWeight.w500),
-                                child: estimation == Duration.zero
-                                    ? const _BusStopCloseEstimation()
-                                    : AutoSizeText(
-                                        estimation.pretty(
-                                          abbreviated: true,
-                                          delimiter: ' ',
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.end,
-                                      ),
+                                child: _BusStopEstimation(
+                                  estimation: estimation,
+                                  // AUCORSA only measures the first bus.
+                                  occupancy: index == 0
+                                      ? lineEstimation.occupancy
+                                      : null,
+                                ),
                               ),
                           ],
                         ),
@@ -525,6 +524,68 @@ class _BusStopTileBody extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// One arrival time, preceded by a warning when AUCORSA reports the bus as
+/// fairly or very full. Low occupancy is the normal case and shows nothing.
+class _BusStopEstimation extends StatelessWidget {
+  final Duration estimation;
+  final BusOccupancy? occupancy;
+
+  const new({required this.estimation, this.occupancy});
+
+  @override
+  Widget build(BuildContext context) {
+    final time = estimation == Duration.zero
+        ? const _BusStopCloseEstimation()
+        : AutoSizeText(
+            estimation.pretty(abbreviated: true, delimiter: ' '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.end,
+          );
+
+    final occupancy = this.occupancy;
+    if (occupancy == null || occupancy == BusOccupancy.low) return time;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        _BusOccupancyIcon(occupancy),
+        Flexible(child: time),
+      ],
+    );
+  }
+}
+
+class _BusOccupancyIcon extends StatelessWidget {
+  final BusOccupancy occupancy;
+
+  const new(this.occupancy);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Tooltip(
+      message: switch (occupancy) {
+        // Low occupancy never gets the icon.
+        BusOccupancy.low ||
+        BusOccupancy.medium => context.l10n.busOccupancyMedium,
+        BusOccupancy.high => context.l10n.busOccupancyHigh,
+        BusOccupancy.veryHigh => context.l10n.busOccupancyVeryHigh,
+      },
+      child: Icon(
+        Symbols.groups_rounded,
+        size: 18,
+        fill: 1,
+        color: occupancy == BusOccupancy.medium
+            ? AucorsaTheme.warningColor(theme.brightness)
+            : theme.colorScheme.error,
+      ),
     );
   }
 }

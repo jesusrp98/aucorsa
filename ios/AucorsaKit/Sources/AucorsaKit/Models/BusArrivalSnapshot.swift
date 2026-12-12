@@ -6,20 +6,26 @@ public struct BusArrivalSnapshot: Codable, Hashable, Sendable {
     public struct Line: Codable, Hashable, Sendable, Identifiable {
         public let lineID: String
         public let arrivals: [Int]
+        /// How full the first of `arrivals` is, when AUCORSA measured it.
+        public let occupancy: BusOccupancy?
         public var id: String { lineID }
 
-        public init(lineID: String, arrivals: [Int]) {
+        public init(lineID: String, arrivals: [Int], occupancy: BusOccupancy? = nil) {
             self.lineID = lineID
             self.arrivals = Array(arrivals.filter { (0...1440).contains($0) }.prefix(2))
+            // The reading belongs to the first bus; drop it if that bus was.
+            self.occupancy = arrivals.first.map { (0...1440).contains($0) } == true ? occupancy : nil
         }
 
-        private enum CodingKeys: String, CodingKey { case lineID, arrivals }
+        private enum CodingKeys: String, CodingKey { case lineID, arrivals, occupancy }
 
         /// Pushed content comes from the backend, so it gets the same limits.
+        /// Older content has no occupancy, and an unknown level is dropped.
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.init(lineID: try container.decode(String.self, forKey: .lineID),
-                      arrivals: try container.decode([Int].self, forKey: .arrivals))
+                      arrivals: try container.decode([Int].self, forKey: .arrivals),
+                      occupancy: try? container.decodeIfPresent(BusOccupancy.self, forKey: .occupancy))
         }
     }
 
@@ -48,8 +54,9 @@ public struct BusArrivalSnapshot: Codable, Hashable, Sendable {
         let preferred = estimations.first { $0.lineID == preferredLineID }
         let others = estimations.filter { $0.lineID != preferredLineID }
         self.init(fetchedAt: now.timeIntervalSince1970, lines: [
-            Line(lineID: preferredLineID, arrivals: preferred?.arrivals ?? [])
-        ] + others.prefix(2).map { Line(lineID: $0.lineID, arrivals: $0.arrivals) })
+            Line(lineID: preferredLineID, arrivals: preferred?.arrivals ?? [],
+                 occupancy: preferred?.occupancy)
+        ] + others.prefix(2).map { Line(lineID: $0.lineID, arrivals: $0.arrivals, occupancy: $0.occupancy) })
     }
 
     public func staleDate(endingAt end: Double) -> Date {

@@ -22,7 +22,7 @@ struct BusArrivalLiveActivity: Widget {
                     LineBadge(lineID: context.attributes.preferredLineID)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    ArrivalEstimate(context: context)
+                    ArrivalEstimate(context: context, showsOccupancy: true)
                         .font(.title2.bold())
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -77,8 +77,24 @@ private struct LineBadge: View {
 private struct ArrivalEstimate: View {
     let context: ActivityViewContext<BusArrivalAttributes>
     var minimal = false
+    /// Only the roomier layouts have space for the occupancy icon.
+    var showsOccupancy = false
 
     var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if showsOccupancy, !context.isStale, let occupancy, occupancy.isFlagged {
+                OccupancyIcon(occupancy: occupancy, spanish: context.attributes.isSpanish)
+            }
+            estimate
+        }
+    }
+
+    /// AUCORSA only measures the first bus, which is the one shown here.
+    private var occupancy: BusOccupancy? {
+        context.state.lines.first?.occupancy
+    }
+
+    private var estimate: some View {
         Group {
             if context.isStale {
                 Text("—").foregroundStyle(.orange)
@@ -102,6 +118,28 @@ private struct ArrivalEstimate: View {
                     ? (context.attributes.isSpanish ? "Ahora" : "Now")
                     : (context.attributes.isSpanish ? "\($0) minutos estimados" : "\($0) minutes estimated")
             } ?? (context.attributes.isSpanish ? "Sin estimaciones" : "No estimates")))
+    }
+}
+
+private struct OccupancyIcon: View {
+    let occupancy: BusOccupancy
+    let spanish: Bool
+
+    var body: some View {
+        Image(systemName: BusOccupancy.symbolName)
+            .font(.subheadline)
+            // System orange is Apple's warning colour and red its error colour.
+            .foregroundStyle(occupancy == .medium ? Color.orange : Color.red)
+            .accessibilityLabel(label)
+    }
+
+    private var label: String {
+        switch occupancy {
+        // Low occupancy never gets the icon.
+        case .low, .medium: spanish ? "Ocupación media" : "Medium occupancy"
+        case .high: spanish ? "Ocupación alta" : "High occupancy"
+        case .veryHigh: spanish ? "Ocupación muy alta" : "Very high occupancy"
+        }
     }
 }
 
@@ -152,7 +190,7 @@ private struct ArrivalCard: View {
             HStack {
                 LineBadge(lineID: context.attributes.preferredLineID)
                 Spacer(minLength: 8)
-                ArrivalEstimate(context: context).font(.title2.bold())
+                ArrivalEstimate(context: context, showsOccupancy: true).font(.title2.bold())
             }
             ArrivalDetails(context: context)
         }

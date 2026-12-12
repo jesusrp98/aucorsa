@@ -368,7 +368,7 @@ private struct StopArrivals: View {
             if let reading = arrivals.readings[stop.id], reading.isFresh(at: openedAt) || arrivals.failures.contains(stop.id) {
                 let estimates = reading.lines.filter { !$0.arrivals.isEmpty }
                 ForEach(estimates) { entry in
-                    lineRow(entry.lineID, minutes: entry.arrivals)
+                    lineRow(entry.lineID, minutes: entry.arrivals, occupancy: entry.occupancy)
                 }
                 if estimates.isEmpty && !arrivals.failures.contains(stop.id) {
                     Text("No arrivals scheduled")
@@ -389,7 +389,7 @@ private struct StopArrivals: View {
         .modifier(ArrivalUpdates(stopID: stop.id))
     }
 
-    private func lineRow(_ id: String, minutes: [Int]?) -> some View {
+    private func lineRow(_ id: String, minutes: [Int]?, occupancy: BusOccupancy? = nil) -> some View {
         let line = TransitCatalog.shared.line(id: id)
         return TransitRow(title: line.map { Text($0.name) } ?? Text("Line \(id)")) {
             if let line {
@@ -400,7 +400,11 @@ private struct StopArrivals: View {
                 // Reserve a full caption line even when a long estimate scales down.
                 Text(verbatim: "0").hidden().accessibilityHidden(true)
                 if let minutes {
-                    ArrivalTimes(minutes: minutes)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        // AUCORSA only measures the first bus, which leads the line.
+                        if let occupancy, occupancy.isFlagged { OccupancyIcon(occupancy: occupancy) }
+                        ArrivalTimes(minutes: minutes)
+                    }
                 } else {
                     ArrivalShimmer()
                 }
@@ -445,6 +449,27 @@ private struct ArrivalTimes: View {
             caption += time
         }
         return FadingTextLine(text: Text(caption))
+    }
+}
+
+private struct OccupancyIcon: View {
+    let occupancy: BusOccupancy
+
+    var body: some View {
+        Image(systemName: BusOccupancy.symbolName)
+            .imageScale(.small)
+            // System orange is Apple's warning colour and red its error colour.
+            .foregroundStyle(occupancy == .medium ? Color.orange : Color.red)
+            .accessibilityLabel(label)
+    }
+
+    private var label: Text {
+        switch occupancy {
+        // Low occupancy never gets the icon.
+        case .low, .medium: Text("Medium occupancy")
+        case .high: Text("High occupancy")
+        case .veryHigh: Text("Very high occupancy")
+        }
     }
 }
 

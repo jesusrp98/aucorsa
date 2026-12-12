@@ -219,6 +219,24 @@ abstract class AppLocalizations {
   /// **'Now'**
   String get busStopTileNow;
 
+  /// No description provided for @busOccupancyMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium occupancy'**
+  String get busOccupancyMedium;
+
+  /// No description provided for @busOccupancyHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High occupancy'**
+  String get busOccupancyHigh;
+
+  /// No description provided for @busOccupancyVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high occupancy'**
+  String get busOccupancyVeryHigh;
+
   /// No description provided for @systemTheme.
   ///
   /// In en, this message translates to:

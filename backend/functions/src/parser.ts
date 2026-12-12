@@ -13,11 +13,17 @@ export interface BusStopLineEstimation {
   lineID: string;
   /** Minutes until arrival, soonest first. */
   arrivals: number[];
+  /** How full the first bus is, 1 (low) to 4 (very high), when measured. */
+  occupancy?: number;
 }
 
 const CONTAINER_SEPARATOR = '<div class="ppp-container">';
 const LINE_NUMBER_PATTERN = /class="ppp-line-number"[^>]*>(.*?)<\/div>/s;
 const ARRIVAL_PATTERN = /<strong\b[^>]*>(.*?)<\/strong>/gs;
+/** AUCORSA only adds one occupancy icon per line, next to the first bus. */
+const OCCUPANCY_IMAGE_PATTERN = /<img\b[^>]*\bimgocupationbus\b[^>]*>/;
+const OCCUPANCY_LEVEL_PATTERN = /occ([0-9])\.png/;
+const MAX_OCCUPANCY = 4;
 /** Leading digits, matching the Dart `RegExp('^([0-9]*)')`. */
 const MINUTES_PATTERN = /^\s*([0-9]+)/;
 
@@ -44,8 +50,20 @@ export function parseEstimations(html: string): BusStopLineEstimation[] {
       const arrivals = [...block.matchAll(ARRIVAL_PATTERN)]
         .map((match) => minutesFrom(match[1]))
         .filter((minutes): minutes is number => minutes !== undefined);
-      return [{ lineID, arrivals }];
+      const occupancy = occupancyFrom(block);
+      return [occupancy === undefined ? { lineID, arrivals } : { lineID, arrivals, occupancy }];
     });
+}
+
+/**
+ * The level of a line's occupancy icon (`occ1.png` -> `1`). It is read from
+ * the icon name, not its `alt` text, which has only been seen for the lower
+ * levels. `occ0.png` means AUCORSA has no reading, so it is not a level.
+ */
+export function occupancyFrom(block: string): number | undefined {
+  const image = OCCUPANCY_IMAGE_PATTERN.exec(block)?.[0];
+  const level = Number(image && OCCUPANCY_LEVEL_PATTERN.exec(image)?.[1]);
+  return level >= 1 && level <= MAX_OCCUPANCY ? level : undefined;
 }
 
 /**

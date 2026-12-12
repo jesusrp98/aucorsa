@@ -77,6 +77,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get busStopTileNow => 'Now';
 
   @override
+  String get busOccupancyMedium => 'Medium occupancy';
+
+  @override
+  String get busOccupancyHigh => 'High occupancy';
+
+  @override
+  String get busOccupancyVeryHigh => 'Very high occupancy';
+
+  @override
   String get systemTheme => 'System theme';
 
   @override

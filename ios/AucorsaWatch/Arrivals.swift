@@ -49,7 +49,9 @@ final class Arrivals: ObservableObject {
             let estimates = try await AucorsaClient.shared.estimations(forStop: stopID)
             try Task.checkCancellation()
             readings[stopID] = Reading(date: .now, lines: estimates.map {
-                BusStopLineEstimation(lineID: $0.lineID, arrivals: $0.arrivals.filter { (0...1440).contains($0) })
+                BusStopLineEstimation(lineID: $0.lineID,
+                                      arrivals: $0.arrivals.filter { (0...1440).contains($0) },
+                                      occupancy: $0.occupancy)
             })
             failures.remove(stopID)
             UserDefaults.standard.set(try JSONEncoder().encode(readings), forKey: key)

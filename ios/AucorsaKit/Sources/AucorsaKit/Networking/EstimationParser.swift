@@ -14,7 +14,8 @@ import RegexBuilder
 /// <div class="ppp-container">
 ///   <div class="ppp-line-number" style="...">2</div>
 ///   ...
-///   <div class="ppp-estimation">...<strong>3 minutos</strong>...</div>
+///   <div class="ppp-estimation">...<strong>3 minutos</strong>...
+///     <img class="imgocupationbus" src=".../occ1.png" alt="Ocupación Baja">...</div>
 ///   <div class="ppp-estimation">...<strong>21 minutos</strong>...</div>
 /// </div>
 /// ```
@@ -31,6 +32,14 @@ public enum EstimationParser {
     private static let arrivalPattern = try! NSRegularExpression(
         pattern: #"<strong\b[^>]*>(.*?)</strong>"#,
         options: [.dotMatchesLineSeparators]
+    )
+
+    private static let occupancyImagePattern = try! NSRegularExpression(
+        pattern: #"(<img\b[^>]*\bimgocupationbus\b[^>]*>)"#
+    )
+
+    private static let occupancyLevelPattern = try! NSRegularExpression(
+        pattern: #"occ([0-9])\.png"#
     )
 
     /// Leading digits, matching the Dart `RegExp('^([0-9]*)')`.
@@ -55,8 +64,22 @@ public enum EstimationParser {
 
             let arrivals = allMatches(arrivalPattern, in: block).compactMap(minutes(from:))
 
-            return BusStopLineEstimation(lineID: trimmedID, arrivals: arrivals)
+            return BusStopLineEstimation(lineID: trimmedID, arrivals: arrivals,
+                                         occupancy: occupancy(in: block))
         }
+    }
+
+    /// The level of the first occupancy icon in a line's block. AUCORSA only
+    /// adds one, next to the first bus. The level is read from the icon name
+    /// (`occ1.png`), not its `alt` text, which has only been seen for the
+    /// lower levels.
+    static func occupancy(in block: String) -> BusOccupancy? {
+        guard
+            let image = firstMatch(occupancyImagePattern, in: block),
+            let level = firstMatch(occupancyLevelPattern, in: image)
+        else { return nil }
+
+        return Int(level).flatMap(BusOccupancy.init(rawValue:))
     }
 
     /// `"3 minutos"` -> `3`, `"1 minuto"` -> `1`.

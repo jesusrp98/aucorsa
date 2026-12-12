@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decodeEntities, minutesFrom, parseEstimations } from "../parser";
+import { decodeEntities, minutesFrom, occupancyFrom, parseEstimations } from "../parser";
 import { fixture } from "./fakes";
 
 // Mirrors EstimationParserTests.swift, against the same captured fixtures.
@@ -8,8 +8,8 @@ import { fixture } from "./fakes";
 test("parses a stop served by two lines", () => {
   const estimations = parseEstimations(fixture("estimations_populated.html"));
   assert.deepEqual(estimations, [
-    { lineID: "2", arrivals: [1, 19] },
-    { lineID: "1", arrivals: [12, 32] },
+    { lineID: "2", arrivals: [1, 19], occupancy: 1 },
+    { lineID: "1", arrivals: [12, 32], occupancy: 1 },
   ]);
 });
 
@@ -38,7 +38,7 @@ test("non-numeric estimates are dropped, not reported as zero", () => {
 
 test("an arriving bus is retained before the later bus", () => {
   const parsed = parseEstimations(fixture("estimations_arriving_now.html"));
-  assert.deepEqual(parsed[0], { lineID: "1", arrivals: [0, 19] });
+  assert.deepEqual(parsed[0], { lineID: "1", arrivals: [0, 19], occupancy: 1 });
   assert.equal(minutesFrom(" AHORA "), 0);
 });
 
@@ -53,4 +53,15 @@ test("HTML entities decode", () => {
   assert.equal(decodeEntities("Pr&oacute;ximo"), "Próximo");
   assert.equal(decodeEntities("A&ntilde;adir"), "Añadir");
   assert.equal(decodeEntities("plain"), "plain");
+});
+
+test("occupancy is read from the icon name, and occ0 means no reading", () => {
+  const icon = (name: string) =>
+    `<img class="imgocupationbus" style="width:25px;" src="https://aucorsa.es/x/${name}" alt="?">`;
+  assert.equal(occupancyFrom(icon("occ0.png")), undefined);
+  assert.equal(occupancyFrom(icon("occ1.png")), 1);
+  assert.equal(occupancyFrom(icon("occ4.png")), 4);
+  assert.equal(occupancyFrom(icon("occ5.png")), undefined);
+  assert.equal(occupancyFrom('<img src="https://aucorsa.es/x/occ3.png">'), undefined);
+  assert.equal(occupancyFrom(""), undefined);
 });

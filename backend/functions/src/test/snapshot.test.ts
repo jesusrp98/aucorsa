@@ -49,6 +49,14 @@ test("retains only two valid arrivals per line", () => {
   assert.deepEqual(snapshotLine("1", [-1, 0, 8, 11, 9999]).arrivals, [0, 8]);
 });
 
+test("occupancy follows the first bus and stays within the known levels", () => {
+  assert.equal(snapshotLine("1", [3, 9], 4).occupancy, 4);
+  assert.equal("occupancy" in snapshotLine("1", [3, 9]), false);
+  assert.equal("occupancy" in snapshotLine("1", [3, 9], 5), false);
+  assert.equal("occupancy" in snapshotLine("1", [9999, 3], 2), false);
+  assert.equal("occupancy" in snapshotLine("1", [], 2), false);
+});
+
 test("stop names are limited to 80 characters, counting emoji as one", () => {
   const snapshot = buildSnapshot([], "1", 1_800_000_000, "🏡".repeat(100));
   assert.equal(snapshot.stopName, "🏡".repeat(80));

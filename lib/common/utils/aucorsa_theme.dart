@@ -18,6 +18,21 @@ class AucorsaTheme {
     dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
   );
 
+  static final _lightWarningColor = ColorScheme.fromSeed(
+    seedColor: Colors.amber,
+  ).primary;
+
+  static final _darkWarningColor = ColorScheme.fromSeed(
+    seedColor: Colors.amber,
+    brightness: Brightness.dark,
+  ).primary;
+
+  /// Amber for warnings, which Material 3 has no colour role for. It is built
+  /// from the same tonal machinery as the rest of the palette so it sits well
+  /// on the app surfaces.
+  static Color warningColor(Brightness brightness) =>
+      brightness == Brightness.dark ? _darkWarningColor : _lightWarningColor;
+
   static ThemeData from({required ColorScheme colorScheme}) {
     final resolvedColorScheme = colorScheme.copyWith(
       surface: colorScheme.brightness == Brightness.dark
