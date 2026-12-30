@@ -92,10 +92,7 @@ class _AboutPageState extends State<AboutPage> {
                 ListViewSection(
                   children: [
                     ListViewSectionTile(
-                      title: Text(
-                        context.l10n.dataOriginTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
+                      title: Text(context.l10n.dataOriginTitle),
                       onTap: () => showModalBottomSheet<void>(
                         context: context,
                         isScrollControlled: true,
@@ -104,10 +101,7 @@ class _AboutPageState extends State<AboutPage> {
                       ),
                     ),
                     ListViewSectionTile(
-                      title: Text(
-                        context.l10n.licenseTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w500),
-                      ),
+                      title: Text(context.l10n.licenseTitle),
                       onTap: () => showLicensePage(context: context),
                     ),
                   ],
