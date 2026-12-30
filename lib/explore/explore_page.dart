@@ -31,10 +31,6 @@ class ExplorePage extends StatefulWidget {
 class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   /// Few enough to leave the lines in sight.
   static const _maximumNearby = 3;
-  static const _border = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(28)),
-    borderSide: BorderSide.none,
-  );
 
   final _controller = TextEditingController();
   List<(int stopId, int minutes)> _nearby = const [];
@@ -88,24 +84,25 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
       appBar: AppBar(
         titleSpacing: 16,
         toolbarHeight: 72,
-        title: TextField(
+        title: SearchBar(
           controller: _controller,
+          hintText: context.l10n.searchHint,
+          // Flat, as in the expressive take on Material 3.
+          elevation: const WidgetStatePropertyAll(0),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.only(left: 16, right: 4),
+          ),
+          leading: const Icon(Symbols.search_rounded),
+          trailing: [
+            if (_controller.text.isNotEmpty)
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                icon: const Icon(Symbols.close_rounded),
+                onPressed: () => setState(_controller.clear),
+              ),
+          ],
           textInputAction: TextInputAction.search,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: context.l10n.searchHint,
-            enabledBorder: _border,
-            focusedBorder: _border,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-            suffixIcon: _controller.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .clearButtonTooltip,
-                    icon: const Icon(Symbols.close_rounded),
-                    onPressed: () => setState(_controller.clear),
-                  ),
-          ),
         ),
       ),
       body: ListView(

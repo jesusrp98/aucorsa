@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A title and what goes under it, with the margins every page shares.
+/// A title and what goes under it, from side to side of the screen.
 class PageSection extends StatelessWidget {
   final String title;
   final Widget child;
@@ -9,12 +9,12 @@ class PageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 24, 12, 0),
+    padding: const EdgeInsets.only(top: 24),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
           child: Semantics(
             header: true,
             child: Text(
