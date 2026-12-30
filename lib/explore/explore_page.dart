@@ -10,7 +10,6 @@ import 'package:aucorsa/common/widgets/bus_stop_list_view.dart';
 import 'package:aucorsa/common/widgets/bus_stop_tile.dart';
 import 'package:aucorsa/common/widgets/edge_brim.dart';
 import 'package:aucorsa/common/widgets/list_view_section.dart';
-import 'package:aucorsa/common/widgets/lucky_navigation_bar.dart';
 import 'package:aucorsa/common/widgets/page_section.dart';
 import 'package:aucorsa/explore/nearby_stops.dart';
 import 'package:aucorsa/explore/stop_search.dart';
@@ -222,33 +221,33 @@ class _BarsAndKeyboardPadding extends StatelessWidget {
   }
 }
 
-/// As long as the brim of the navigation bar, and solid from there up to leave
-/// the clock alone.
+/// Solid behind most of the search bar, to tell it from the page, and gone
+/// right where the results start.
 class _SearchBarBrim extends StatelessWidget {
   /// Between the search bar and the end of the app bar.
   static const margin = 8.0;
-  static const _extent =
-      LuckyNavigationBar.height + LuckyNavigationBar.paddingValue;
+
+  /// How far it goes past the app bar.
+  static const _overhang = 8.0;
+  static const _fade = 48.0;
 
   const new();
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: margin),
-    child: Stack(
-      children: [
-        Positioned.fill(
-          bottom: _extent,
-          child: ColoredBox(color: Theme.of(context).colorScheme.surface),
-        ),
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: _extent,
-          child: EdgeBrim(edge: Alignment.topCenter),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fill(
+        bottom: _fade - _overhang,
+        child: ColoredBox(color: Theme.of(context).colorScheme.surface),
+      ),
+      const Positioned(
+        left: 0,
+        right: 0,
+        bottom: -_overhang,
+        height: _fade,
+        child: EdgeBrim(edge: Alignment.topCenter),
+      ),
+    ],
   );
 }
