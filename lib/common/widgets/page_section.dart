@@ -11,15 +11,19 @@ class PageSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Padding(
-        // In line with what the tiles start with.
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
-        child: Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge!
-                .copyWith(fontWeight: FontWeight.w500),
+      SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          // In line with what the tiles start with.
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge!
+                  .copyWith(fontWeight: FontWeight.w500),
+            ),
           ),
         ),
       ),

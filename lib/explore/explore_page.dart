@@ -12,10 +12,11 @@ import 'package:aucorsa/common/widgets/edge_brim.dart';
 import 'package:aucorsa/common/widgets/list_view_section.dart';
 import 'package:aucorsa/common/widgets/page_section.dart';
 import 'package:aucorsa/explore/nearby_stops.dart';
+import 'package:aucorsa/explore/nearby_stops_section.dart';
+import 'package:aucorsa/explore/recent_position.dart';
 import 'package:aucorsa/explore/stop_search.dart';
 import 'package:aucorsa/stops/utils/location_permission_utils.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -32,11 +33,13 @@ class ExplorePage extends StatefulWidget {
 }
 
 class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
-  /// Few enough to leave the lines in sight.
-  static const _maximumNearby = 3;
-
   final _controller = TextEditingController();
-  List<int> _nearby = const [];
+
+  /// Null while they are being looked for.
+  List<int>? _nearby = const [];
+
+  /// Only the last one asked for is listened to.
+  int _request = 0;
 
   @override
   void initState() {
@@ -60,25 +63,46 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   /// Never asks for permission: that is up to the map, when the user wants to
   /// be seen on it.
   Future<void> _locate() async {
-    try {
-      if (!await LocationPermissionUtils.resolve(context: context)) return;
+    final request = ++_request;
+    bool isOutdated() => !mounted || request != _request;
 
-      final known = await Geolocator.getLastKnownPosition();
-      if (known != null) _update(known);
-      _update(await Geolocator.getCurrentPosition());
+    final isAllowed = await _isLocationAllowed();
+    if (isOutdated()) return;
+    if (!isAllowed) return _showAround(null);
+
+    final known = await RecentPosition.known();
+    if (isOutdated()) return;
+    if (known != null) {
+      _showAround(known);
+    } else if (_nearby?.isEmpty ?? false) {
+      setState(() => _nearby = null);
+    }
+
+    final current = await RecentPosition.current();
+    if (isOutdated()) return;
+    _showAround(current ?? known);
+  }
+
+  Future<bool> _isLocationAllowed() async {
+    try {
+      return await LocationPermissionUtils.resolve(context: context);
     } on Exception {
-      // The lines do not need a location.
+      return false;
     }
   }
 
-  void _update(Position position) {
-    if (!mounted) return;
-    setState(
-      () => _nearby = NearbyStops.around(
-        LatLng(position.latitude, position.longitude),
-        limit: _maximumNearby,
-      ),
-    );
+  void _showAround(LatLng? position) => setState(
+    () => _nearby = position == null
+        ? const []
+        : NearbyStops.around(position, limit: NearbyStopsSection.maximumStops),
+  );
+
+  void _onQueryChanged() {
+    // What was scrolled to belongs to the previous query.
+    final scrollController = PrimaryScrollController.maybeOf(context);
+    if (scrollController?.hasClients ?? false) scrollController!.jumpTo(0);
+
+    setState(() {});
   }
 
   @override
@@ -97,6 +121,8 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
         title: SearchBar(
           controller: _controller,
           hintText: context.l10n.searchHint,
+          // As wide as the lists, also on a tablet.
+          constraints: const BoxConstraints(minHeight: 56),
           // Flat, as in the expressive take on Material 3.
           elevation: const WidgetStatePropertyAll(0),
           padding: const WidgetStatePropertyAll(
@@ -112,13 +138,18 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
               ),
           ],
           textInputAction: TextInputAction.search,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => _onQueryChanged(),
         ),
       ),
-      body: _BarsAndKeyboardPadding(
-        builder: (context) => _controller.text.trim().isEmpty
-            ? _buildSuggestions(context)
-            : _buildResults(context),
+      body: Listener(
+        // Otherwise the keyboard would come back along with this page, after
+        // whatever is opened from it.
+        onPointerDown: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        child: _BarsAndKeyboardPadding(
+          builder: (context) => _controller.text.trim().isEmpty
+              ? _buildSuggestions(context)
+              : _buildResults(context),
+        ),
       ),
     );
   }
@@ -131,16 +162,7 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
       bottom: 24 + MediaQuery.paddingOf(context).bottom,
     ),
     children: [
-      if (_nearby.isNotEmpty)
-        PageSection(
-          title: context.l10n.nearbyStops,
-          child: ListViewSection(
-            children: [
-              for (final stopId in _nearby)
-                BusStopTile(key: ValueKey(stopId), stopId: stopId),
-            ],
-          ),
-        ),
+      NearbyStopsSection(stopIds: _nearby),
       PageSection(
         title: context.l10n.busLines,
         child: ListViewSection(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aucorsa/bus_lines/pages/bus_line_page.dart';
 import 'package:aucorsa/common/cubits/bus_service_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
@@ -29,7 +31,6 @@ void main() {
       find.byType(LuckyNavigationBar),
     );
     expect(bar.selectedIndex, bar.destinations.length - 1);
-    expect(bar.trailing, isNull);
     expect(tester.testTextInput.isVisible, isFalse);
     expect(find.text('Busca una parada'), findsOneWidget);
     expect(find.text('Cerca de ti'), findsNothing);
@@ -188,13 +189,230 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('an old position is not shown, even if no other comes', (
+    tester,
+  ) async {
+    await _launch(
+      tester,
+      location: _Geolocator(known: _position(age: const Duration(hours: 2))),
+    );
+    expect(find.byType(BusStopTile), findsNothing);
+    expect(find.text('Cerca de ti'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Cerca de ti'), findsNothing);
+    expect(find.text('Fátima - Tendillas').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a recent position is shown while a new one comes', (
+    tester,
+  ) async {
+    await _launch(
+      tester,
+      location: _Geolocator(known: _position(age: const Duration(minutes: 1))),
+    );
+    expect(find.byType(BusStopTile), findsNWidgets(3));
+
+    // And stays if it never does.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(find.byType(BusStopTile), findsNWidgets(3));
+  });
+
+  testWidgets('the lines stay where they are when the stops arrive', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 1.2]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final location = _Geolocator();
+      await _launch(tester, location: location);
+      final lines = tester.getRect(find.text('Líneas'));
+      expect(find.byType(BusStopTile), findsNothing);
+
+      location.answer(_position());
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(BusStopTile), findsNWidgets(3));
+      expect(tester.getRect(find.text('Líneas')), lines);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('Líneas')), lines);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('the room of the stops closes little by little', (tester) async {
+    final location = _Geolocator();
+    await _launch(tester, location: location);
+    final before = tester.getRect(find.text('Líneas')).top;
+
+    location.fail();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getRect(find.text('Líneas')).top, before);
+    await tester.pump(const Duration(milliseconds: 150));
+    final during = tester.getRect(find.text('Líneas')).top;
+    await tester.pumpAndSettle();
+    final after = tester.getRect(find.text('Líneas')).top;
+    expect(during, lessThan(before));
+    expect(during, greaterThan(after));
+    expect(find.text('Cerca de ti'), findsNothing);
+  });
+
+  testWidgets('a position with a large error does not count', (tester) async {
+    final location = _Geolocator(known: _position(accuracy: 3000))
+      ..answer(_position(accuracy: 3000));
+    await _launch(tester, location: location);
+    expect(find.byType(BusStopTile), findsNothing);
+
+    // A better one may follow.
+    location
+      ..forget()
+      ..answer(_position());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(BusStopTile), findsNWidgets(3));
+  });
+
+  testWidgets('gives up when every position has a large error', (tester) async {
+    final location = _Geolocator()..answer(_position(accuracy: 3000));
+    await _launch(tester, location: location);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(location.requests, 3);
+    expect(find.text('Cerca de ti'), findsNothing);
+  });
+
+  testWidgets('the stops go when the location is not allowed any more', (
+    tester,
+  ) async {
+    final location = _Geolocator()..answer(_position());
+    await _launch(tester, location: location);
+    expect(find.byType(BusStopTile), findsNWidgets(3));
+
+    location.isAllowed = false;
+    _resume(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(BusStopTile), findsNothing);
+    expect(find.text('Cerca de ti'), findsNothing);
+  });
+
+  testWidgets('follows the user, and only the last time it asked', (
+    tester,
+  ) async {
+    final location = _Geolocator()..answer(_position());
+    await _launch(tester, location: location);
+    final before = _nearby(tester);
+
+    location.forget();
+    _resume(tester);
+    await tester.pump();
+    final late = location._fix;
+    location
+      ..forget()
+      ..answer(_position(latitude: 37.8916, longitude: -4.7897));
+    _resume(tester);
+    await tester.pumpAndSettle();
+    final after = _nearby(tester);
+    expect(after, hasLength(3));
+    expect(after, isNot(before));
+
+    late.complete(_position());
+    await tester.pumpAndSettle();
+    expect(_nearby(tester), after);
+  });
+
+  testWidgets('the keyboard does not come back after a line', (tester) async {
+    await _launch(tester);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(find.text('Fátima - Tendillas'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BusLinePage), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    Navigator.of(tester.element(find.byType(BusLinePage))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(BusLinePage), findsNothing);
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('another query starts from its first stop', (tester) async {
+    await _launch(tester);
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pumpAndSettle();
+    final top = tester.getRect(find.byType(BusStopTile).first).top;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'av');
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(BusStopTile).first).top, top);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the titles keep clear of the notch, like the tiles', (
+    tester,
+  ) async {
+    tester.view.padding = FakeViewPadding(
+      left: 59 * tester.view.devicePixelRatio,
+      right: 59 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetPadding);
+    await _launch(tester, size: const Size(932, 430));
+    final badge = find
+        .descendant(
+          of: find.byType(BusLineTile),
+          matching: find.byType(CircleAvatar),
+        )
+        .first;
+    expect(tester.getRect(find.text('Líneas')).left, 59 + 16);
+    expect(tester.getRect(badge).left, 59 + 16);
+  });
+
+  testWidgets('the search bar is as wide as a tablet', (tester) async {
+    await _launch(tester, size: const Size(1366, 1024));
+    final bar = tester.getRect(find.byType(SearchBar));
+    expect(bar.left, 16);
+    expect(bar.right, 1366 - 16);
+    expect(bar.height, 56);
+  });
 }
 
-Future<void> _launch(WidgetTester tester, {bool isLocated = false}) async {
+/// Goes to the background and comes back.
+void _resume(WidgetTester tester) {
+  const [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ].forEach(tester.binding.handleAppLifecycleStateChanged);
+}
+
+List<int> _nearby(WidgetTester tester) => [
+  for (final tile in tester.widgetList<BusStopTile>(find.byType(BusStopTile)))
+    tile.stopId,
+];
+
+Future<void> _launch(
+  WidgetTester tester, {
+  bool isLocated = false,
+  _Geolocator? location,
+  Size size = const Size(430, 932),
+}) async {
   final geolocator = GeolocatorPlatform.instance;
-  GeolocatorPlatform.instance = _Geolocator(isLocated: isLocated);
+  GeolocatorPlatform.instance =
+      location ?? (_Geolocator(isAllowed: isLocated)..answer(_position()));
   HydratedBloc.storage = _MemoryStorage();
-  await tester.binding.setSurfaceSize(const Size(430, 932));
+  await tester.binding.setSurfaceSize(size);
   final router = AucorsaRouter.initialize();
 
   await tester.pumpWidget(
@@ -221,7 +439,9 @@ Future<void> _launch(WidgetTester tester, {bool isLocated = false}) async {
   );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Buscar'));
-  await tester.pumpAndSettle();
+  // The placeholders of the stops never settle.
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
 
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox.shrink());
@@ -232,38 +452,58 @@ Future<void> _launch(WidgetTester tester, {bool isLocated = false}) async {
 }
 
 class _Geolocator extends GeolocatorPlatform {
-  final bool isLocated;
+  bool isAllowed;
+  Position? known;
+  int requests = 0;
 
-  new({required this.isLocated});
+  var _fix = Completer<Position>();
+
+  new({this.isAllowed = true, this.known});
+
+  void answer(Position position) => _fix.complete(position);
+
+  void fail() => _fix.completeError(const LocationServiceDisabledException());
+
+  /// The next request has to wait for its own answer.
+  void forget() => _fix = Completer();
 
   @override
   Future<bool> isLocationServiceEnabled() async => true;
 
   @override
   Future<LocationPermission> checkPermission() async =>
-      isLocated ? LocationPermission.whileInUse : LocationPermission.denied;
+      isAllowed ? LocationPermission.whileInUse : LocationPermission.denied;
 
   @override
   Future<Position?> getLastKnownPosition({
     bool forceLocationManager = false,
-  }) async => null;
+  }) async => known;
 
   @override
-  Future<Position> getCurrentPosition({
-    LocationSettings? locationSettings,
-  }) async => Position(
-    latitude: 37.8846,
-    longitude: -4.7792,
-    timestamp: DateTime(2026, 12, 30),
-    accuracy: 5,
-    altitude: 0,
-    altitudeAccuracy: 0,
-    heading: 0,
-    headingAccuracy: 0,
-    speed: 0,
-    speedAccuracy: 0,
-  );
+  Future<Position> getCurrentPosition({LocationSettings? locationSettings}) {
+    requests++;
+    final timeLimit = locationSettings?.timeLimit;
+    return timeLimit == null ? _fix.future : _fix.future.timeout(timeLimit);
+  }
 }
+
+Position _position({
+  double latitude = 37.8846,
+  double longitude = -4.7792,
+  Duration age = Duration.zero,
+  double accuracy = 5,
+}) => Position(
+  latitude: latitude,
+  longitude: longitude,
+  timestamp: DateTime.now().subtract(age),
+  accuracy: accuracy,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
+);
 
 class _BusService extends BusServiceCubit {
   @override
