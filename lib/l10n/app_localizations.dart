@@ -722,12 +722,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Near you'**
   String get nearbyStops;
-
-  /// No description provided for @walkMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} min on foot'**
-  String walkMinutes(int minutes);
 }
 
 class _AppLocalizationsDelegate

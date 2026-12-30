@@ -355,9 +355,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nearbyStops => 'Cerca de ti';
-
-  @override
-  String walkMinutes(int minutes) {
-    return '$minutes min andando';
-  }
 }

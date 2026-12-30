@@ -136,13 +136,5 @@
     "search": "Search",
     "searchHint": "Search a stop",
     "searchEmpty": "No stop goes by that name",
-    "nearbyStops": "Near you",
-    "walkMinutes": "{minutes} min on foot",
-    "@walkMinutes": {
-        "placeholders": {
-            "minutes": {
-                "type": "int"
-            }
-        }
-    }
+    "nearbyStops": "Near you"
 }

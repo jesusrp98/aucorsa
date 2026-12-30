@@ -40,10 +40,6 @@ void main() {
 
     expect(find.text('Cerca de ti'), findsOneWidget);
     expect(find.byType(BusStopTile), findsNWidgets(3));
-    expect(
-      find.textContaining(RegExp(r'^\d min andando · Línea')),
-      findsNWidgets(3),
-    );
     expect(find.text('Fátima - Tendillas').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

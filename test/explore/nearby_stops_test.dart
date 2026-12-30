@@ -5,14 +5,16 @@ import 'package:latlong2/latlong.dart';
 
 void main() {
   test('gives the closest stops first', () {
-    final stops = NearbyStops.around(
-      BusStopUtils.resolveCoordinates(145)!.value,
-      limit: 3,
+    final position = BusStopUtils.resolveCoordinates(145)!.value;
+    final stops = NearbyStops.around(position, limit: 3);
+    double distanceTo(int stopId) => const Distance(roundResult: false)(
+      position,
+      BusStopUtils.resolveCoordinates(stopId)!.value,
     );
 
     expect(stops, hasLength(3));
-    expect(stops.first, (145, 0));
-    expect(stops[1].$2, lessThanOrEqualTo(stops[2].$2));
+    expect(stops.first, 145);
+    expect(distanceTo(stops[1]), lessThanOrEqualTo(distanceTo(stops[2])));
   });
 
   test('gives nothing out of the city', () {

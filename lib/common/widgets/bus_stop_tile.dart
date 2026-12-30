@@ -33,15 +33,11 @@ class BusStopTile extends StatelessWidget {
   /// A new non-null value opens the card without changing its tap behavior.
   final Object? expandRequest;
 
-  /// Goes before the lines of the stop, such as how far it is.
-  final String? detail;
-
   const new({
     required this.stopId,
     super.key,
     this.alwaysExpanded = false,
     this.expandRequest,
-    this.detail,
   });
 
   @override
@@ -55,7 +51,6 @@ class BusStopTile extends StatelessWidget {
         stopId: stopId,
         alwaysExpanded: alwaysExpanded,
         expandRequest: expandRequest,
-        detail: detail,
       ),
     );
   }
@@ -65,13 +60,11 @@ class _BusStopTileView extends StatefulWidget {
   final int stopId;
   final bool alwaysExpanded;
   final Object? expandRequest;
-  final String? detail;
 
   const new({
     required this.stopId,
     this.alwaysExpanded = false,
     this.expandRequest,
-    this.detail,
   });
 
   @override
@@ -199,10 +192,7 @@ class _BusStopTileViewState extends State<_BusStopTileView>
                     maxLines: 1,
                   ),
                   subtitle: AutoSizeText(
-                    [
-                      ?widget.detail,
-                      _resolveSubtitle(busStopCustomData),
-                    ].join(' · '),
+                    _resolveSubtitle(busStopCustomData),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     minFontSize: 14,

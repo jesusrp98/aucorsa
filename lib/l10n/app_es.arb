@@ -119,13 +119,5 @@
     "search": "Buscar",
     "searchHint": "Busca una parada",
     "searchEmpty": "No encuentro ninguna parada con ese nombre",
-    "nearbyStops": "Cerca de ti",
-    "walkMinutes": "{minutes} min andando",
-    "@walkMinutes": {
-        "placeholders": {
-            "minutes": {
-                "type": "int"
-            }
-        }
-    }
+    "nearbyStops": "Cerca de ti"
 }

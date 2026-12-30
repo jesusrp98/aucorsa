@@ -37,7 +37,7 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   static const _maximumNearby = 3;
 
   final _controller = TextEditingController();
-  List<(int stopId, int minutes)> _nearby = const [];
+  List<int> _nearby = const [];
 
   @override
   void initState() {
@@ -136,12 +136,8 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
           title: context.l10n.nearbyStops,
           child: ListViewSection(
             children: [
-              for (final (stopId, minutes) in _nearby)
-                BusStopTile(
-                  key: ValueKey(stopId),
-                  stopId: stopId,
-                  detail: context.l10n.walkMinutes(minutes),
-                ),
+              for (final stopId in _nearby)
+                BusStopTile(key: ValueKey(stopId), stopId: stopId),
             ],
           ),
         ),
