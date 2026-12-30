@@ -1,10 +1,8 @@
 import 'package:aucorsa/bonobus/pages/bonobus_page.dart';
-import 'package:aucorsa/bus_lines/pages/bus_lines_page.dart';
 import 'package:aucorsa/common/utils/app_localizations_extension.dart';
-import 'package:aucorsa/common/utils/bus_line_utils.dart';
-import 'package:aucorsa/common/utils/bus_stop_search.dart';
 import 'package:aucorsa/common/widgets/lucky_navigation_bar.dart';
 import 'package:aucorsa/events/models/events_calendar.dart';
+import 'package:aucorsa/explore/explore_page.dart';
 import 'package:aucorsa/stops/cubits/favorite_stops_cubit.dart';
 import 'package:aucorsa/stops/pages/favorite_stops_page.dart';
 import 'package:aucorsa/stops/pages/stops_map_page.dart';
@@ -35,14 +33,13 @@ class _HomePageState extends State<HomePage> {
       icon: const Icon(Symbols.map_rounded),
       label: context.l10n.stops,
     ),
-    BusLinesPages.path: NavigationDestination(
-      icon: const Icon(Symbols.format_list_bulleted_rounded),
-      selectedIcon: const Icon(Symbols.format_list_bulleted_rounded, fill: 1),
-      label: context.l10n.busLines,
-    ),
     BonobusPage.path: NavigationDestination(
       icon: const Icon(Symbols.credit_card_rounded),
       label: context.l10n.bonobus,
+    ),
+    ExplorePage.path: NavigationDestination(
+      icon: const Icon(Symbols.search_rounded),
+      label: context.l10n.search,
     ),
   };
 
@@ -88,17 +85,6 @@ class _HomePageState extends State<HomePage> {
         destinations: destinations.values.toList(),
         onDestinationSelected: (index) => _onItemTapped(context, index),
         selectedIndex: selectedIndex,
-        trailing: FloatingActionButton(
-          tooltip: MaterialLocalizations.of(context).searchFieldLabel,
-          onPressed: () => showBusStopSearch(
-            context: context,
-            stops: BusLineUtils.lines
-                .expand((line) => line.stops)
-                .toSet()
-                .toList(),
-          ),
-          child: const Icon(Symbols.search_rounded),
-        ),
       ),
     );
   }

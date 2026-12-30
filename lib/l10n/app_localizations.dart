@@ -698,6 +698,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Targeting line {line} at {stop}'**
   String liveActivityTargeting(String line, String stop);
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a line or stop'**
+  String get searchHint;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing goes by that name'**
+  String get searchEmpty;
+
+  /// No description provided for @nearbyStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get nearbyStops;
+
+  /// No description provided for @walkMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min on foot'**
+  String walkMinutes(int minutes);
 }
 
 class _AppLocalizationsDelegate

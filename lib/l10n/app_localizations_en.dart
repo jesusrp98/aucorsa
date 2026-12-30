@@ -341,4 +341,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String liveActivityTargeting(String line, String stop) {
     return 'Targeting line $line at $stop';
   }
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search a line or stop';
+
+  @override
+  String get searchEmpty => 'Nothing goes by that name';
+
+  @override
+  String get nearbyStops => 'Near you';
+
+  @override
+  String walkMinutes(int minutes) {
+    return '$minutes min on foot';
+  }
 }

@@ -115,5 +115,17 @@
     "liveActivityFailed": "No se pudo actualizar la actividad en directo. Comprueba la conexión e inténtalo de nuevo.",
     "liveActivityInvalidStop": "Esta parada no está disponible.",
     "estimationsRefreshFailed": "No se pudo actualizar. Se muestran las últimas estimaciones recibidas.",
-    "liveActivityTargeting": "Siguiendo la línea {line} en {stop}"
+    "liveActivityTargeting": "Siguiendo la línea {line} en {stop}",
+    "search": "Buscar",
+    "searchHint": "Busca una línea o parada",
+    "searchEmpty": "No encuentro nada con ese nombre",
+    "nearbyStops": "Cerca de ti",
+    "walkMinutes": "{minutes} min andando",
+    "@walkMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    }
 }

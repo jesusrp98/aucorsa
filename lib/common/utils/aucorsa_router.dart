@@ -4,7 +4,7 @@ import 'package:aucorsa/bonobus/pages/aucorsa_movements_help_page.dart';
 import 'package:aucorsa/bonobus/pages/aucorsa_movements_page.dart';
 import 'package:aucorsa/bonobus/pages/bonobus_page.dart';
 import 'package:aucorsa/bus_lines/pages/bus_line_page.dart';
-import 'package:aucorsa/bus_lines/pages/bus_lines_page.dart';
+import 'package:aucorsa/explore/explore_page.dart';
 import 'package:aucorsa/home/pages/home_page.dart';
 import 'package:aucorsa/stops/pages/favorite_stops_page.dart';
 import 'package:aucorsa/stops/pages/stops_map_page.dart';
@@ -71,8 +71,8 @@ class AucorsaRouter {
               pageBuilder: GoTransitions.fade.call,
             ),
             GoRoute(
-              path: BusLinesPages.path,
-              builder: (_, _) => const BusLinesPages(),
+              path: ExplorePage.path,
+              builder: (_, _) => const ExplorePage(),
               pageBuilder: GoTransitions.fade.call,
             ),
           ],

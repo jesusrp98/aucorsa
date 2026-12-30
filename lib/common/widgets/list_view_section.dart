@@ -18,6 +18,11 @@ class ListViewSection extends StatelessWidget {
         children: [
           for (final child in children.indexed)
             ListViewSectionItem(
+              // Keeps the state of the children that change places.
+              key: switch (child.$2.key) {
+                final LocalKey key => key,
+                _ => null,
+              },
               index: child.$1,
               itemCount: children.length,
               child: child.$2,

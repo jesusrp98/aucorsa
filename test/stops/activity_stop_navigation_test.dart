@@ -1,4 +1,3 @@
-import 'package:aucorsa/bus_lines/pages/bus_lines_page.dart';
 import 'package:aucorsa/common/cubits/bus_service_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
 import 'package:aucorsa/common/models/bus_stop_line_estimation.dart';
@@ -6,6 +5,7 @@ import 'package:aucorsa/common/utils/aucorsa_router.dart';
 import 'package:aucorsa/common/utils/bus_stop_utils.dart';
 import 'package:aucorsa/common/widgets/bus_stop_tile.dart';
 import 'package:aucorsa/common/widgets/lucky_navigation_bar.dart';
+import 'package:aucorsa/explore/explore_page.dart';
 import 'package:aucorsa/l10n/app_localizations.dart';
 import 'package:aucorsa/live_activity/live_activity_cubit.dart';
 import 'package:aucorsa/stops/cubits/favorite_stops_cubit.dart';
@@ -44,7 +44,7 @@ void main() {
         if (BusStopUtils.resolveName(id).isNotEmpty) id,
     ];
     final router = await _launch(tester, favorites: favorites);
-    router.go(BusLinesPages.path);
+    router.go(ExplorePage.path);
     await tester.pumpAndSettle();
 
     await _openLink(tester, '56');
