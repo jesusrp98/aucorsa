@@ -6,8 +6,7 @@ import 'package:motor/motor.dart';
 ///
 /// The [LuckyNavigationBar] displays a row of navigation destinations,
 /// allowing users to switch between different sections of the app.
-/// It supports an optional trailing widget, such as a button or icon,
-/// and highlights the currently selected destination.
+/// It highlights the currently selected destination.
 ///
 /// The navigation bar has a fixed height and padding, defined by
 /// [height] and [paddingValue] respectively.
@@ -23,10 +22,6 @@ import 'package:motor/motor.dart';
 ///   onDestinationSelected: (index) {
 ///     // Handle navigation
 ///   },
-///   trailing: IconButton(
-///     icon: Icon(Icons.settings),
-///     onPressed: () {},
-///   ),
 /// )
 /// ```
 ///
@@ -47,14 +42,10 @@ class LuckyNavigationBar extends StatefulWidget {
   ///The index of the currently selected destination. Defaults to 0.
   final int selectedIndex;
 
-  /// An optional widget displayed at the end of the navigation bar.
-  final Widget? trailing;
-
   const new({
     required this.destinations,
     required this.onDestinationSelected,
     this.selectedIndex = 0,
-    this.trailing,
     super.key,
   });
 
@@ -138,10 +129,7 @@ class _LuckyNavigationBarState extends State<LuckyNavigationBar>
             minimum: const EdgeInsets.all(LuckyNavigationBar.paddingValue)
                 .copyWith(top: 0),
             child: Row(
-              spacing: 8,
-              mainAxisAlignment: widget.trailing == null
-                  ? .center
-                  : .spaceBetween,
+              mainAxisAlignment: .center,
               children: [
                 Flexible(
                   child: ConstrainedBox(
@@ -202,7 +190,6 @@ class _LuckyNavigationBarState extends State<LuckyNavigationBar>
                     ),
                   ),
                 ),
-                ?widget.trailing,
               ],
             ),
           ),
@@ -215,8 +202,6 @@ class _LuckyNavigationBarState extends State<LuckyNavigationBar>
     const maxWidth = 512.0;
 
     if (widget.destinations.length == 2) return 188;
-
-    if (widget.trailing != null) return maxWidth;
 
     if (widget.destinations.length == 3) return 274;
 

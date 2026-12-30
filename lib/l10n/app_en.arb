@@ -134,7 +134,7 @@
         }
     },
     "search": "Search",
-    "searchHint": "Search a stop",
+    "searchHint": "Search for a stop",
     "searchEmpty": "No stop goes by that name",
     "nearbyStops": "Near you"
 }

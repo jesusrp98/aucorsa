@@ -708,7 +708,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search a stop'**
+  /// **'Search for a stop'**
   String get searchHint;
 
   /// No description provided for @searchEmpty.
