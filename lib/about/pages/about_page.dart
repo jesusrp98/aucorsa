@@ -56,7 +56,10 @@ class _AboutPageState extends State<AboutPage> {
                   children: [
                     ListViewSectionTile(
                       leading: const Icon(Symbols.star_rounded),
-                      title: Text(context.l10n.ratingTitle),
+                      title: Text(
+                        context.l10n.ratingTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(context.l10n.ratingSubtitle),
                       onTap: () async {
                         final inAppReview = InAppReview.instance;
@@ -67,13 +70,19 @@ class _AboutPageState extends State<AboutPage> {
                     ),
                     ListViewSectionTile(
                       leading: const Icon(Symbols.public_rounded),
-                      title: Text(context.l10n.freeSoftwareTitle),
+                      title: Text(
+                        context.l10n.freeSoftwareTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(context.l10n.freeSoftwareSubtitle),
                       onTap: () => launchUrlString(Urls.appSource),
                     ),
                     ListViewSectionTile(
                       leading: const Icon(Symbols.account_circle_rounded),
-                      title: Text(context.l10n.authorTitle),
+                      title: Text(
+                        context.l10n.authorTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       subtitle: Text(context.l10n.authorSubtitle),
                       onTap: () => launchUrlString(Urls.authorProfile),
                     ),
@@ -83,7 +92,10 @@ class _AboutPageState extends State<AboutPage> {
                 ListViewSection(
                   children: [
                     ListViewSectionTile(
-                      title: Text(context.l10n.dataOriginTitle),
+                      title: Text(
+                        context.l10n.dataOriginTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       onTap: () => showModalBottomSheet<void>(
                         context: context,
                         isScrollControlled: true,
@@ -92,7 +104,10 @@ class _AboutPageState extends State<AboutPage> {
                       ),
                     ),
                     ListViewSectionTile(
-                      title: Text(context.l10n.licenseTitle),
+                      title: Text(
+                        context.l10n.licenseTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       onTap: () => showLicensePage(context: context),
                     ),
                   ],

@@ -50,7 +50,10 @@ class ThemeMenu extends StatelessWidget {
       ],
       builder: (context, toggleMenu) => ListViewSectionTile(
         leading: const Icon(Symbols.palette_rounded),
-        title: Text(context.l10n.appearanceTitle),
+        title: Text(
+          context.l10n.appearanceTitle,
+          style: const TextStyle(fontWeight: FontWeight.w500),
+        ),
         subtitle: Text(context.l10n.appearanceSubtitle),
         onTap: toggleMenu,
       ),
