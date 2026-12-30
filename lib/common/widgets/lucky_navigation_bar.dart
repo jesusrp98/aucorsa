@@ -1,3 +1,4 @@
+import 'package:aucorsa/common/widgets/edge_brim.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
@@ -130,13 +131,12 @@ class _LuckyNavigationBarState extends State<LuckyNavigationBar>
             left: 0,
             right: 0,
             height: LuckyNavigationBar.paddingValue + LuckyNavigationBar.height,
-            child: _LuckyNavigationBarBrim(),
+            child: EdgeBrim(edge: Alignment.bottomCenter),
           ),
           SafeArea(
             bottom: !isIOS,
-            minimum: const EdgeInsets.all(
-              LuckyNavigationBar.paddingValue,
-            ).copyWith(top: 0),
+            minimum: const EdgeInsets.all(LuckyNavigationBar.paddingValue)
+                .copyWith(top: 0),
             child: Row(
               spacing: 8,
               mainAxisAlignment: widget.trailing == null
@@ -174,9 +174,9 @@ class _LuckyNavigationBarState extends State<LuckyNavigationBar>
                                   width: 0.5,
                                 ),
                               ),
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.surfaceContainer,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainer,
                               elevation: 1,
                               child: Padding(
                                 padding: internalPadding,
@@ -221,28 +221,6 @@ class _LuckyNavigationBarState extends State<LuckyNavigationBar>
     if (widget.destinations.length == 3) return 274;
 
     return maxWidth;
-  }
-}
-
-class _LuckyNavigationBarBrim extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [
-              Theme.of(context).colorScheme.surface,
-              Theme.of(context).colorScheme.surface.withAlpha(0),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -594,9 +572,8 @@ class _LuckyNavigationBarSelectorView extends StatelessWidget {
                   ),
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.16),
+                      color: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.16),
                       shape: RoundedSuperellipseBorder(
                         borderRadius: BorderRadius.circular(
                           LuckyNavigationBar.height,

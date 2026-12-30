@@ -70,6 +70,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the page scrolls under the search bar', (tester) async {
+    await _launch(tester);
+    final title = find.text('Líneas');
+    final bar = tester.getRect(find.byType(SearchBar));
+    expect(tester.getRect(title).top, greaterThan(bar.bottom));
+
+    await tester.drag(find.byType(ListView), const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(title).overlaps(bar), isTrue);
+    expect(tester.getRect(find.byType(SearchBar)), bar);
+    expect(find.byType(SearchBar).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('searching only gives stops', (tester) async {
     await _launch(tester, isLocated: true);
     await tester.enterText(find.byType(TextField), 'a');

@@ -6,7 +6,9 @@ import 'package:aucorsa/common/utils/bus_line_utils.dart';
 import 'package:aucorsa/common/widgets/bus_line_tile.dart';
 import 'package:aucorsa/common/widgets/bus_stop_list_view.dart';
 import 'package:aucorsa/common/widgets/bus_stop_tile.dart';
+import 'package:aucorsa/common/widgets/edge_brim.dart';
 import 'package:aucorsa/common/widgets/list_view_section.dart';
+import 'package:aucorsa/common/widgets/lucky_navigation_bar.dart';
 import 'package:aucorsa/common/widgets/page_section.dart';
 import 'package:aucorsa/explore/nearby_stops.dart';
 import 'package:aucorsa/explore/stop_search.dart';
@@ -80,9 +82,14 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         titleSpacing: 16,
-        toolbarHeight: 72,
+        toolbarHeight: _SearchBarBrim.margin * 2 + 56,
+        scrolledUnderElevation: 0,
+        // Still the surface, as the status bar takes its contrast from here.
+        backgroundColor: Theme.of(context).colorScheme.surface.withAlpha(0),
+        flexibleSpace: const _SearchBarBrim(),
         title: SearchBar(
           controller: _controller,
           hintText: context.l10n.searchHint,
@@ -104,15 +111,21 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
           onChanged: (_) => setState(() {}),
         ),
       ),
-      body: _controller.text.trim().isEmpty
-          ? _buildSuggestions()
-          : _buildResults(),
+      // Its own context knows how much the search bar covers.
+      body: Builder(
+        builder: (context) => _controller.text.trim().isEmpty
+            ? _buildSuggestions(context)
+            : _buildResults(context),
+      ),
     );
   }
 
-  Widget _buildSuggestions() => ListView(
+  Widget _buildSuggestions(BuildContext context) => ListView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+    padding: EdgeInsets.only(
+      top: MediaQuery.paddingOf(context).top,
+      bottom: 24 + MediaQuery.paddingOf(context).bottom,
+    ),
     children: [
       if (_nearby.isNotEmpty)
         PageSection(
@@ -153,11 +166,12 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
     ],
   );
 
-  Widget _buildResults() {
+  Widget _buildResults(BuildContext context) {
     final stops = StopSearch.find(_controller.text);
     if (stops.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(32)
+            .copyWith(top: 32 + MediaQuery.paddingOf(context).top),
         child: Align(
           alignment: Alignment.topCenter,
           child: Text(context.l10n.searchEmpty, textAlign: TextAlign.center),
@@ -169,7 +183,12 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        SliverToBoxAdapter(child: PageSectionTitle(context.l10n.stops)),
+        SliverPadding(
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+          sliver: SliverToBoxAdapter(
+            child: PageSectionTitle(context.l10n.stops),
+          ),
+        ),
         BusStopListView(
           stopIds: stops,
           stopBuilder: (_, stopId) =>
@@ -178,4 +197,35 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
       ],
     );
   }
+}
+
+/// As long as the brim of the navigation bar, and solid from there up to leave
+/// the clock alone.
+class _SearchBarBrim extends StatelessWidget {
+  /// Between the search bar and the end of the app bar.
+  static const margin = 8.0;
+  static const _extent =
+      LuckyNavigationBar.height + LuckyNavigationBar.paddingValue;
+
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: margin),
+    child: Stack(
+      children: [
+        Positioned.fill(
+          bottom: _extent,
+          child: ColoredBox(color: Theme.of(context).colorScheme.surface),
+        ),
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: _extent,
+          child: EdgeBrim(edge: Alignment.topCenter),
+        ),
+      ],
+    ),
+  );
 }
