@@ -13,13 +13,14 @@ class PageSection extends StatelessWidget {
     children: [
       Padding(
         // In line with what the tiles start with.
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
         child: Semantics(
           header: true,
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleLarge!
-                .copyWith(fontWeight: FontWeight.w600),
+            // As the large titles of the app bars.
+            style: Theme.of(context).textTheme.headlineSmall!
+                .copyWith(fontWeight: FontWeight.w500),
           ),
         ),
       ),

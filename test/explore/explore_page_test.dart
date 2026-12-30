@@ -3,6 +3,7 @@ import 'package:aucorsa/common/cubits/bus_service_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
 import 'package:aucorsa/common/models/bus_stop_line_estimation.dart';
 import 'package:aucorsa/common/utils/aucorsa_router.dart';
+import 'package:aucorsa/common/utils/aucorsa_theme.dart';
 import 'package:aucorsa/common/widgets/bus_line_tile.dart';
 import 'package:aucorsa/common/widgets/bus_stop_tile.dart';
 import 'package:aucorsa/common/widgets/lucky_navigation_bar.dart';
@@ -81,6 +82,41 @@ void main() {
     );
     expect(nearby.left, icon.left);
     expect(lines.left, icon.left);
+
+    final bar = tester.getRect(find.byType(SearchBar));
+    final stops = find.byType(BusStopTile);
+    expect(nearby.top - bar.bottom, 24);
+    expect(tester.getRect(stops.first).top - nearby.bottom, 12);
+    expect(lines.top - tester.getRect(stops.last).bottom, 24);
+  });
+
+  testWidgets('the titles look like the one of a line', (tester) async {
+    await _launch(tester);
+    TextStyle styleOf(Finder text) => tester
+        .widget<RichText>(
+          find.descendant(of: text, matching: find.byType(RichText)),
+        )
+        .text
+        .style!;
+    final section = styleOf(find.text('Líneas'));
+
+    await tester.tap(find.text('Fátima - Tendillas'));
+    await tester.pumpAndSettle();
+    // The large title and the one it turns into when scrolling.
+    final titles = find.descendant(
+      of: find.byType(SliverAppBar),
+      matching: find.text('Línea 1'),
+    );
+    expect(titles, findsNWidgets(2));
+    final large = [
+      styleOf(titles.first),
+      styleOf(titles.last),
+    ].reduce((a, b) => a.fontSize! > b.fontSize! ? a : b);
+    expect(section.fontSize, large.fontSize);
+    expect(section.fontWeight, large.fontWeight);
+    expect(section.fontFamily, large.fontFamily);
+    expect(section.height, large.height);
+    expect(section.letterSpacing, large.letterSpacing);
   });
 
   testWidgets('the page scrolls under the search bar', (tester) async {
@@ -206,6 +242,9 @@ Future<void> _launch(WidgetTester tester, {bool isLocated = false}) async {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
+        theme: AucorsaTheme.from(
+          colorScheme: AucorsaTheme.defaultLightColorScheme,
+        ),
       ),
     ),
   );

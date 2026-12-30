@@ -126,7 +126,8 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   Widget _buildSuggestions(BuildContext context) => ListView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     padding: EdgeInsets.only(
-      top: MediaQuery.paddingOf(context).top,
+      // The sections already keep their distance from the search bar.
+      top: MediaQuery.paddingOf(context).top - _SearchBarBrim.margin,
       bottom: 24 + MediaQuery.paddingOf(context).bottom,
     ),
     children: [
