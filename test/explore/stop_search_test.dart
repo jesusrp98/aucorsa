@@ -18,6 +18,22 @@ void main() {
     expect(StopSearch.find('14'), containsAll([14, 145, 141]));
   });
 
+  test('finds first the stops the user named so', () {
+    String? customName(int stopId) => stopId == 145 ? 'Mi Casa' : null;
+
+    expect(StopSearch.find('casa', customName: customName).first, 145);
+    expect(
+      StopSearch.find('casa', customName: customName).skip(1),
+      StopSearch.find('casa'),
+    );
+    // Once, though both of its names match.
+    final name = BusStopUtils.resolveName(145);
+    expect(
+      StopSearch.find(name, customName: (_) => name).toSet().length,
+      StopSearch.find(name, customName: (_) => name).length,
+    );
+  });
+
   test('keeps the order of the lines and leaves nothing out', () {
     final stops = [
       for (final stopId in {

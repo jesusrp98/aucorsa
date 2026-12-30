@@ -80,6 +80,8 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
+      // Each page makes its own room for the keyboard.
+      resizeToAvoidBottomInset: false,
       body: widget.child,
       bottomNavigationBar: LuckyNavigationBar(
         destinations: destinations.values.toList(),

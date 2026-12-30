@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:aucorsa/bus_lines/pages/bus_line_page.dart';
+import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
 import 'package:aucorsa/common/utils/app_localizations_extension.dart';
 import 'package:aucorsa/common/utils/bus_line_utils.dart';
 import 'package:aucorsa/common/widgets/bus_line_tile.dart';
@@ -13,6 +15,7 @@ import 'package:aucorsa/common/widgets/page_section.dart';
 import 'package:aucorsa/explore/nearby_stops.dart';
 import 'package:aucorsa/explore/stop_search.dart';
 import 'package:aucorsa/stops/utils/location_permission_utils.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -83,6 +86,8 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      // The page goes on under the keyboard, whose corners are round.
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         titleSpacing: 16,
         toolbarHeight: _SearchBarBrim.margin * 2 + 56,
@@ -111,8 +116,7 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
           onChanged: (_) => setState(() {}),
         ),
       ),
-      // Its own context knows how much the search bar covers.
-      body: Builder(
+      body: _BarsAndKeyboardPadding(
         builder: (context) => _controller.text.trim().isEmpty
             ? _buildSuggestions(context)
             : _buildResults(context),
@@ -167,7 +171,11 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
   );
 
   Widget _buildResults(BuildContext context) {
-    final stops = StopSearch.find(_controller.text);
+    final customData = context.watch<BusStopCustomDataCubit>();
+    final stops = StopSearch.find(
+      _controller.text,
+      customName: (stopId) => customData.get(stopId)?.name,
+    );
     if (stops.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(32)
@@ -184,17 +192,36 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-          sliver: SliverToBoxAdapter(
-            child: PageSectionTitle(context.l10n.stops),
+          padding: EdgeInsets.only(top: 8 + MediaQuery.paddingOf(context).top),
+          sliver: BusStopListView(
+            stopIds: stops,
+            stopBuilder: (_, stopId) =>
+                BusStopTile(key: ValueKey(stopId), stopId: stopId),
           ),
         ),
-        BusStopListView(
-          stopIds: stops,
-          stopBuilder: (_, stopId) =>
-              BusStopTile(key: ValueKey(stopId), stopId: stopId),
-        ),
       ],
+    );
+  }
+}
+
+/// Counts the keyboard among what covers the page, so that its lists scroll
+/// until their last item is in sight.
+class _BarsAndKeyboardPadding extends StatelessWidget {
+  final WidgetBuilder builder;
+
+  const new({required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(
+          bottom: max(media.padding.bottom, media.viewInsets.bottom),
+        ),
+      ),
+      child: Builder(builder: builder),
     );
   }
 }

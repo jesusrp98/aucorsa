@@ -88,12 +88,62 @@ void main() {
     await tester.enterText(find.byType(TextField), 'a');
     await tester.pumpAndSettle();
 
-    expect(find.text('Paradas'), findsNWidgets(2));
+    // Just the name of the other tab: the results need no title.
+    expect(find.text('Paradas'), findsOneWidget);
     expect(find.text('Líneas'), findsNothing);
     expect(find.text('Cerca de ti'), findsNothing);
     expect(find.byType(BusLineTile).hitTestable(), findsNothing);
     // Only the ones on the screen, out of hundreds.
     expect(tester.widgetList(find.byType(BusStopTile)).length, lessThan(30));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('finds a stop by the name the user gave it', (tester) async {
+    await _launch(tester);
+    tester
+        .element(find.byType(ExplorePage))
+        .read<BusStopCustomDataCubit>()
+        .set(stopId: 145, name: 'Casa');
+    await tester.enterText(find.byType(TextField), 'casa');
+    await tester.pumpAndSettle();
+
+    final first = tester.widget<BusStopTile>(find.byType(BusStopTile).first);
+    expect(first.stopId, 145);
+    expect(find.text('Casa').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('goes on under the keyboard and scrolls clear of it', (
+    tester,
+  ) async {
+    await _launch(tester);
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 300 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(ListView)).bottom, 932);
+
+    final suggestions = tester.widget<ListView>(find.byType(ListView));
+    expect(suggestions.padding!.resolve(TextDirection.ltr).bottom, 324);
+
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pumpAndSettle();
+    final results = find.byType(CustomScrollView);
+    expect(tester.getRect(results).bottom, 932);
+    final position = tester
+        .state<ScrollableState>(
+          find.descendant(of: results, matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    // Lazy lists only guess their length until the end is built.
+    while (position.pixels < position.maxScrollExtent) {
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+    }
+    expect(
+      tester.getRect(find.byType(BusStopTile).last).bottom,
+      lessThanOrEqualTo(932 - 300),
+    );
     expect(tester.takeException(), isNull);
   });
 
