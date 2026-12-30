@@ -134,8 +134,8 @@
         }
     },
     "search": "Search",
-    "searchHint": "Search a line or stop",
-    "searchEmpty": "Nothing goes by that name",
+    "searchHint": "Search a stop",
+    "searchEmpty": "No stop goes by that name",
     "nearbyStops": "Near you",
     "walkMinutes": "{minutes} min on foot",
     "@walkMinutes": {

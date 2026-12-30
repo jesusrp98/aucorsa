@@ -708,13 +708,13 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search a line or stop'**
+  /// **'Search a stop'**
   String get searchHint;
 
   /// No description provided for @searchEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing goes by that name'**
+  /// **'No stop goes by that name'**
   String get searchEmpty;
 
   /// No description provided for @nearbyStops.

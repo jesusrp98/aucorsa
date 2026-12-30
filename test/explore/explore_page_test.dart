@@ -3,6 +3,7 @@ import 'package:aucorsa/common/cubits/bus_service_cubit.dart';
 import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
 import 'package:aucorsa/common/models/bus_stop_line_estimation.dart';
 import 'package:aucorsa/common/utils/aucorsa_router.dart';
+import 'package:aucorsa/common/widgets/bus_line_tile.dart';
 import 'package:aucorsa/common/widgets/bus_stop_tile.dart';
 import 'package:aucorsa/common/widgets/lucky_navigation_bar.dart';
 import 'package:aucorsa/explore/explore_page.dart';
@@ -28,7 +29,7 @@ void main() {
     expect(bar.selectedIndex, bar.destinations.length - 1);
     expect(bar.trailing, isNull);
     expect(tester.testTextInput.isVisible, isFalse);
-    expect(find.text('Busca una línea o parada'), findsOneWidget);
+    expect(find.text('Busca una parada'), findsOneWidget);
     expect(find.text('Cerca de ti'), findsNothing);
     expect(find.text('Fátima - Tendillas').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -47,24 +48,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a line opens on top and leaves the search as it was', (
+  testWidgets('a line has the same room on every side and opens on top', (
     tester,
   ) async {
     await _launch(tester);
-    await tester.enterText(find.byType(TextField), 'línea 6');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Levante - Tejares - B. Guadalquivir'));
+    final line = find.ancestor(
+      of: find.text('Fátima - Tendillas'),
+      matching: find.byType(BusLineTile),
+    );
+    final badge = find.descendant(
+      of: line,
+      matching: find.byType(CircleAvatar),
+    );
+    final room = tester.getRect(badge).topLeft - tester.getRect(line).topLeft;
+    expect(room, const Offset(16, 16));
+    expect(tester.getRect(line).bottom - tester.getRect(badge).bottom, 16);
+
+    await tester.tap(line);
     await tester.pumpAndSettle();
     expect(find.byType(BusLinePage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
-    await tester.tap(find.byType(BackButton));
+  testWidgets('searching only gives stops', (tester) async {
+    await _launch(tester, isLocated: true);
+    await tester.enterText(find.byType(TextField), 'a');
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, 'línea 6'), findsOneWidget);
+
+    expect(find.text('Paradas'), findsNWidgets(2));
+    expect(find.text('Líneas'), findsNothing);
+    expect(find.text('Cerca de ti'), findsNothing);
+    expect(find.byType(BusLineTile).hitTestable(), findsNothing);
+    // Only the ones on the screen, out of hundreds.
+    expect(tester.widgetList(find.byType(BusStopTile)).length, lessThan(30));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a stop shows its buses where it is found', (tester) async {
     await _launch(tester);
-    await tester.enterText(find.byType(TextField), 'fatima');
+    await tester.enterText(find.byType(TextField), 'fátima');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fátima').first);
     await tester.pumpAndSettle();
@@ -78,7 +100,10 @@ void main() {
     await _launch(tester);
     await tester.enterText(find.byType(TextField), 'zzzz');
     await tester.pumpAndSettle();
-    expect(find.text('No encuentro nada con ese nombre'), findsOneWidget);
+    expect(
+      find.text('No encuentro ninguna parada con ese nombre'),
+      findsOneWidget,
+    );
   });
 }
 

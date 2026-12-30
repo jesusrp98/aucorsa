@@ -1,17 +1,16 @@
 import 'dart:async';
 
 import 'package:aucorsa/bus_lines/pages/bus_line_page.dart';
-import 'package:aucorsa/common/cubits/bus_stop_custom_data_cubit.dart';
 import 'package:aucorsa/common/utils/app_localizations_extension.dart';
 import 'package:aucorsa/common/utils/bus_line_utils.dart';
 import 'package:aucorsa/common/widgets/bus_line_tile.dart';
+import 'package:aucorsa/common/widgets/bus_stop_list_view.dart';
 import 'package:aucorsa/common/widgets/bus_stop_tile.dart';
 import 'package:aucorsa/common/widgets/list_view_section.dart';
 import 'package:aucorsa/common/widgets/page_section.dart';
 import 'package:aucorsa/explore/nearby_stops.dart';
-import 'package:aucorsa/explore/network_search.dart';
+import 'package:aucorsa/explore/stop_search.dart';
 import 'package:aucorsa/stops/utils/location_permission_utils.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
@@ -105,78 +104,78 @@ class _ExplorePageState extends State<ExplorePage> with WidgetsBindingObserver {
           onChanged: (_) => setState(() {}),
         ),
       ),
-      body: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.only(
-          bottom: 24 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: _controller.text.trim().isEmpty
-            ? _buildSuggestions()
-            : _buildResults(),
-      ),
+      body: _controller.text.trim().isEmpty
+          ? _buildSuggestions()
+          : _buildResults(),
     );
   }
 
-  List<Widget> _buildSuggestions() => [
-    if (_nearby.isNotEmpty)
+  Widget _buildSuggestions() => ListView(
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+    children: [
+      if (_nearby.isNotEmpty)
+        PageSection(
+          title: context.l10n.nearbyStops,
+          child: ListViewSection(
+            children: [
+              for (final (stopId, minutes) in _nearby)
+                BusStopTile(
+                  key: ValueKey(stopId),
+                  stopId: stopId,
+                  detail: context.l10n.walkMinutes(minutes),
+                ),
+            ],
+          ),
+        ),
       PageSection(
-        title: context.l10n.nearbyStops,
+        title: context.l10n.busLines,
         child: ListViewSection(
           children: [
-            for (final (stopId, minutes) in _nearby)
-              BusStopTile(
-                key: ValueKey(stopId),
-                stopId: stopId,
-                detail: context.l10n.walkMinutes(minutes),
+            for (final line in BusLineUtils.lines)
+              BusLineTile(
+                lineId: line.id,
+                // With the 8 of the tile itself, as much room above and below
+                // as at the sides.
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                trailing: Icon(
+                  Symbols.chevron_forward_rounded,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                onTap: () => context.push(BusLinePage.path, extra: line.id),
               ),
           ],
         ),
       ),
-    _buildLines([for (final line in BusLineUtils.lines) line.id]),
-  ];
+    ],
+  );
 
-  List<Widget> _buildResults() {
-    final customData = context.read<BusStopCustomDataCubit>();
-    final lines = NetworkSearch.lines(_controller.text);
-    final stops = NetworkSearch.stops(
-      _controller.text,
-      customName: (stopId) => customData.get(stopId)?.name,
-    );
-
-    return [
-      if (lines.isNotEmpty) _buildLines(lines),
-      if (stops.isNotEmpty)
-        PageSection(
-          title: context.l10n.stops,
-          child: ListViewSection(
-            children: [
-              for (final stopId in stops)
-                BusStopTile(key: ValueKey(stopId), stopId: stopId),
-            ],
-          ),
-        ),
-      if (stops.isEmpty && lines.isEmpty)
-        Padding(
-          padding: const EdgeInsets.all(32),
+  Widget _buildResults() {
+    final stops = StopSearch.find(_controller.text);
+    if (stops.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: Align(
+          alignment: Alignment.topCenter,
           child: Text(context.l10n.searchEmpty, textAlign: TextAlign.center),
         ),
-    ];
-  }
+      );
+    }
 
-  Widget _buildLines(List<String> lineIds) => PageSection(
-    title: context.l10n.busLines,
-    child: ListViewSection(
-      children: [
-        for (final lineId in lineIds)
-          BusLineTile(
-            lineId: lineId,
-            trailing: Icon(
-              Symbols.chevron_forward_rounded,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            onTap: () => context.push(BusLinePage.path, extra: lineId),
-          ),
+    // A single letter matches hundreds of stops, so they are built lazily.
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverToBoxAdapter(child: PageSectionTitle(context.l10n.stops)),
+        BusStopListView(
+          stopIds: stops,
+          stopBuilder: (_, stopId) =>
+              BusStopTile(key: ValueKey(stopId), stopId: stopId),
+        ),
       ],
-    ),
-  );
+    );
+  }
 }

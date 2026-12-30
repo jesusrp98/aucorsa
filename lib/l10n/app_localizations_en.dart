@@ -346,10 +346,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get searchHint => 'Search a line or stop';
+  String get searchHint => 'Search a stop';
 
   @override
-  String get searchEmpty => 'Nothing goes by that name';
+  String get searchEmpty => 'No stop goes by that name';
 
   @override
   String get nearbyStops => 'Near you';

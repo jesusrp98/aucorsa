@@ -117,8 +117,8 @@
     "estimationsRefreshFailed": "No se pudo actualizar. Se muestran las últimas estimaciones recibidas.",
     "liveActivityTargeting": "Siguiendo la línea {line} en {stop}",
     "search": "Buscar",
-    "searchHint": "Busca una línea o parada",
-    "searchEmpty": "No encuentro nada con ese nombre",
+    "searchHint": "Busca una parada",
+    "searchEmpty": "No encuentro ninguna parada con ese nombre",
     "nearbyStops": "Cerca de ti",
     "walkMinutes": "{minutes} min andando",
     "@walkMinutes": {
