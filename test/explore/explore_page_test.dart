@@ -90,35 +90,6 @@ void main() {
     expect(lines.top - tester.getRect(stops.last).bottom, 24);
   });
 
-  testWidgets('the titles look like the one of a line', (tester) async {
-    await _launch(tester);
-    TextStyle styleOf(Finder text) => tester
-        .widget<RichText>(
-          find.descendant(of: text, matching: find.byType(RichText)),
-        )
-        .text
-        .style!;
-    final section = styleOf(find.text('Líneas'));
-
-    await tester.tap(find.text('Fátima - Tendillas'));
-    await tester.pumpAndSettle();
-    // The large title and the one it turns into when scrolling.
-    final titles = find.descendant(
-      of: find.byType(SliverAppBar),
-      matching: find.text('Línea 1'),
-    );
-    expect(titles, findsNWidgets(2));
-    final large = [
-      styleOf(titles.first),
-      styleOf(titles.last),
-    ].reduce((a, b) => a.fontSize! > b.fontSize! ? a : b);
-    expect(section.fontSize, large.fontSize);
-    expect(section.fontWeight, large.fontWeight);
-    expect(section.fontFamily, large.fontFamily);
-    expect(section.height, large.height);
-    expect(section.letterSpacing, large.letterSpacing);
-  });
-
   testWidgets('the page scrolls under the search bar', (tester) async {
     await _launch(tester);
     final title = find.text('Líneas');

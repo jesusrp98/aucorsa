@@ -18,8 +18,7 @@ class PageSection extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            // As the large titles of the app bars.
-            style: Theme.of(context).textTheme.headlineSmall!
+            style: Theme.of(context).textTheme.titleLarge!
                 .copyWith(fontWeight: FontWeight.w500),
           ),
         ),
