@@ -12,7 +12,8 @@ class PageSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+        // In line with what the tiles start with.
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
         child: Semantics(
           header: true,
           child: Text(

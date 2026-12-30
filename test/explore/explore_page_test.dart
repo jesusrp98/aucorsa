@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -64,6 +65,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BusLinePage), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the titles are in line with the tiles', (tester) async {
+    await _launch(tester, isLocated: true);
+    final nearby = tester.getRect(find.text('Cerca de ti'));
+    final lines = tester.getRect(find.text('Líneas'));
+    final icon = tester.getRect(
+      find
+          .ancestor(
+            of: find.byIcon(Symbols.directions_bus_rounded).first,
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(nearby.left, icon.left);
+    expect(lines.left, icon.left);
   });
 
   testWidgets('the page scrolls under the search bar', (tester) async {
